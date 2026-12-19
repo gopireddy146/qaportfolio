@@ -121,7 +121,7 @@ You can also edit `js/profile-data.js` directly on GitHub; the site reads it on 
 
 **Anyone can read the site without logging in.** The home page opens as usual, with a **Log in** button beside **Menu**. Visitors see a **sample portfolio** ("Your Name", you@example.com, a sample picture): no real person's name, email, phone or photo is shown.
 
-**Doing anything needs a login.** These send a visitor to the Log in page, and back to the same place after logging in:
+**Doing anything needs a login.** These send a visitor to the Log in page, which says why at the top (for example *Please log in to edit your portfolio. You’ll come straight back after logging in.*), and back to the same place after logging in:
 
 | Needs a login | Open to everyone |
 |---|---|

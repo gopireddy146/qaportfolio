@@ -328,6 +328,19 @@
   });
 
   route(false);
+  // Sent here by something that needs a login: say why
+  const next = auth.safeNext(params.get('next') || '');
+  if (next && !auth.loggedIn() && !resetCode) {
+    const why = /#edit$/.test(next) ? 'edit your portfolio'
+      : /\/courses\/[^/]+\/[^/]+\.html/.test(next) ? 'start this lesson'
+      : /\/notes\/[^/]+\.html/.test(next) ? 'open these notes'
+      : /\/drafts\//.test(next) ? 'open Drafts'
+      : /\/resume\//.test(next) ? 'make a resume'
+      : /#media$/.test(next) ? 'add media'
+      : /#links$/.test(next) ? 'add a link'
+      : /#contact$/.test(next) ? 'send a message' : 'continue';
+    alertBox('login-alert', `Please log in to ${why}. You’ll come straight back after logging in.`, 'info');
+  }
   // The note on this device says "logged in" but Firebase has no sign-in (it ended, or was cleared): log out here too
   service().then(async svc => {
     if (svc && auth.loggedIn() && !(await svc.current().catch(() => true))) { await auth.logOut({ go: false }); route(false); }
