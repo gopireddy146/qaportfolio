@@ -177,8 +177,17 @@
     if (!svc) { busy(signupBtn, false, 'Sign up'); alertBox('signup-alert', OFFLINE); return; }
     try {
       const account = await svc.signUp({ name: v('name'), email: v('email'), username: v('username'), password: su('password').value });
-      auth.logIn(false, account);
-      location.assign('../index.html#edit');
+      // The account is made; now log in with it (sign-up doesn't log you in by itself)
+      await svc.signOut();
+      busy(signupBtn, false, 'Sign up');
+      signupForm.reset();
+      signupForm.querySelectorAll('input').forEach(i => setErr(i, ''));
+      alertBox('signup-alert', '');
+      selectTab('login');
+      userIn.value = account.username;
+      passIn.value = '';
+      alertBox('login-alert', `Your account is ready, ${account.name.split(' ')[0] || account.username}. Log in with your username and password.`, 'ok');
+      passIn.focus();
     } catch (err) {
       busy(signupBtn, false, 'Sign up');
       alertBox('signup-alert', err.message || OFFLINE);

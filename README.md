@@ -157,7 +157,7 @@ No site header or menu: the **QA Portfolio** name on top, an animated 3D charact
 - **Log out:** beside Menu, in the Menu, or on the Log in page.
 - **Testing and live sites have separate logins,** even in the same browser.
 
-**Sign up** asks for full name, email, username, confirm username, password and confirm password, and checks each one (username: 3 to 20 letters, numbers, dots or underscores, starting with a letter; password: at least 8 characters with a letter and a number). A taken username or an email already in use is marked on its box.
+**Sign up** asks for full name, email, username, confirm username, password and confirm password, and checks each one (username: 3 to 20 letters, numbers, dots or underscores, starting with a letter; password: at least 8 characters with a letter and a number). A taken username or an email already in use is marked on its box. Signing up doesn't log you in: it switches to the Log in tab with *Your account is ready… Log in with your username and password.* and your username filled in.
 
 **Log in** takes the username or the email. An unknown username or email marks the username box (*The username is wrong: no account uses it.*); a wrong password marks the password box (*The password is wrong.*).
 
