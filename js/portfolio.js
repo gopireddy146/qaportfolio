@@ -25,7 +25,7 @@
   const EDIT_KEY = 'portfolio-edit-mode';
   const GH_KEY = 'portfolio-github-v1';          // { repo, branch, token? }
   const TOKEN_SESSION_KEY = 'portfolio-github-token';
-  const DEFAULT_PHOTO = 'img/gopi-portrait.jpg';
+  const DEFAULT_PHOTO = 'img/sample-portrait.svg';
 
   /* ---------- Small helpers ---------- */
   const str = v => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
@@ -333,7 +333,6 @@
   const renderFooter = () => {
     setText('footer-name-text', data.name);
     setText('footer-role-text', data.role);
-    setText('nav-logo-text', data.name);
     byId('footer-linkedin-item').hidden = !data.linkedin;
     if (data.linkedin) byId('footer-linkedin-link').href = data.linkedin;
     byId('footer-github-item').hidden = !data.github;
@@ -393,9 +392,9 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'main-content') return view || 'home';
     if (h.startsWith('media-')) return 'media';
-    if (h === 'owner' || (h === 'edit' && !isOwner())) {  // editing needs the owner's login
+    if (h === 'owner' || (h === 'edit' && !isOwner())) {  // editing needs a login
       history.replaceState(null, '', '#home');
-      location.assign('login/');
+      window.portfolioAuth.requireLogin(location.pathname + '#edit');
       return 'home';
     }
     if (h === 'edit') return 'edit';

@@ -1,22 +1,20 @@
 /* ============================================================
-   Portfolio content: what every visitor sees.
-   Edit it on the site (Menu → Edit portfolio → Publish), or edit
-   this file on GitHub and commit. No rebuild needed.
-
-   Experience and projects below are sample content: replace them
-   with your own.
+   The sample portfolio: what visitors see before anyone logs in.
+   Everything here is made up (no real person's name, email or
+   photo). After logging in, a person starts from this sample and
+   edits it into their own portfolio.
    ============================================================ */
 window.PROFILE = {
-  "name": "Gopi Reddy",
-  "role": "Automation test engineer · SDET",
+  "name": "Your Name",
+  "role": "QA automation engineer",
   "summary": "I design test automation frameworks for web and API applications with Selenium, Java, TestNG and REST Assured, run them in Jenkins on every build, and report defects the team can act on the same day.",
-  "photo": "img/gopi-portrait.jpg",
-  "photoAlt": "Gopi Reddy smiling in warm evening light",
-  "location": "Hyderabad, India",
-  "email": "gopireddy1426@gmail.com",
+  "photo": "img/sample-portrait.svg",
+  "photoAlt": "Sample profile picture",
+  "location": "Your city, Country",
+  "email": "you@example.com",
   "phone": "",
   "linkedin": "",
-  "github": "https://github.com/gopireddy146",
+  "github": "",
   "keySkills": ["Selenium", "Java", "TestNG", "Playwright", "REST Assured", "Jenkins"],
   "openTo": ["QA automation engineer", "SDET", "Automation test lead", "API test engineer"],
   "about": {

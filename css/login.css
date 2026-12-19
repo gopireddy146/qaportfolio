@@ -1,9 +1,49 @@
-/* The owner's Log in page (login/index.html) */
-.loginband{min-height:calc(100svh - 160px)}
-.loginwrap{max-width:520px}
-.loginwrap h1{font-size:clamp(34px,5vw,48px)}
-.loginform{margin-top:28px;padding:clamp(22px,4vw,32px)}
-.loginform .actions{margin-top:4px}
+/* Log in and Sign up (login/index.html): no site header, the QA Portfolio name on top,
+   the 3D character on one side and the form on the other. */
+.authpage{min-height:100svh;display:flex;flex-direction:column;background:
+  radial-gradient(1200px 600px at 85% -10%,color-mix(in srgb,var(--red) 10%,transparent),transparent 60%),
+  radial-gradient(900px 500px at -10% 110%,color-mix(in srgb,#3a86ff 8%,transparent),transparent 60%),var(--bg)}
+.authtop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px)}
+.authbrand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.authbrand svg{width:38px;height:38px}
+.authbrand span{font:700 clamp(20px,2.2vw,24px)/1 var(--display,'Inter Tight',sans-serif);letter-spacing:-.01em;white-space:nowrap}
+.authback .short{display:none}
+.authback{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 6px;color:var(--muted);font-weight:600;font-size:15px;text-decoration:none;border-radius:10px}
+.authback:hover{color:var(--ink)}
+
+.authmain{flex:1;width:100%;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,4vw,56px);align-items:center;padding:8px max(5vw,16px) 48px}
+
+/* The character */
+.authstage{position:relative;height:clamp(440px,72vh,660px);border-radius:28px;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,light-dark(#ffffff,#3b302e) 0,light-dark(#ffe9e5,#2a2524) 42%,light-dark(#eef2f5,#1b2126) 78%);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent)}
+.authstage::after{content:"";position:absolute;left:50%;bottom:9%;width:46%;height:5%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.18),transparent);pointer-events:none}
+.authstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.authstage[data-fallback=on] canvas{display:none}
+.authstage[data-fallback=on]::before{content:"";position:absolute;inset:0;background:url("../img/sample-portrait.svg") center/60% no-repeat;opacity:.35}
+.stagecap{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:calc(100% - 32px);width:max-content;margin:0;padding:9px 16px;border-radius:999px;background:var(--card);color:var(--ink);font-weight:600;font-size:15px;line-height:1.3;text-align:center;box-shadow:0 6px 20px rgb(0 0 0/.12);transition:opacity .2s}
+
+/* The forms */
+.authpanel{width:100%;max-width:520px;justify-self:start;background:var(--card);border-radius:24px;padding:clamp(22px,3.4vw,40px);box-shadow:var(--shadow)}
+.authpanel:focus{outline:none}
+.authtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:999px;background:var(--soft)}
+.authtabs [role=tab]{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 15.5px/1 var(--body);cursor:pointer}
+.authtabs [role=tab][aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.1)}
+.authpanel h1,.authh{margin-top:22px;font-size:clamp(28px,3vw,36px);line-height:1.1}
+.authpanel h1:focus,.authh:focus{outline:none}
+#login-done-screen h1,#change-screen h1{margin-top:0}
+.authlead{margin:8px 0 18px;color:var(--muted);font-size:15.5px;line-height:1.5}
+.authform{display:grid;gap:16px}
+.authform [data-step-panel]{display:grid;gap:16px}
+.authform [data-step-panel][hidden]{display:none}
+.authform [data-step-panel] .authlead{margin:0}
+.authrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-4px}
+.forgotrow{display:flex;justify-content:space-between;gap:12px;margin-top:-12px}
+.textlink{display:inline-flex;align-items:center;min-height:40px;padding:0;border:0;background:none;color:var(--accent);font:600 15px/1.2 var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.authswitch{margin-top:14px;text-align:center;color:var(--muted);font-size:15px}
+.authswitch a{color:var(--accent);font-weight:600}
+.ownerlink{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:13px}
+.ownerlink a{color:var(--muted)}
 .btn.full{width:100%}
 .btn.solid.full:disabled{cursor:progress}
 .pwbox{position:relative}
@@ -15,8 +55,26 @@
 .alert::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
 .alert[data-tone=ok]{border-color:#1f8a4c;background:color-mix(in srgb,#1f8a4c 10%,transparent)}
 .alert[data-tone=ok]::before{content:"✓";background:#1f8a4c}
+.alert[data-tone=info]{border-color:#2f6fd6;background:color-mix(in srgb,#2f6fd6 9%,transparent)}
+.alert[data-tone=info]::before{content:"i";background:#2f6fd6}
 .alert[hidden]{display:none}
-.loginfoot{margin-top:18px;font-size:15px}
-.loginfoot a{color:var(--accent);font-weight:600;text-underline-offset:3px}
-.donebtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.loginwrap h1:focus{outline:none}
+.donebtns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+
+/* Forgot pop-ups */
+.authdialog{width:min(460px,calc(100vw - 32px));max-height:calc(100svh - 32px);border:0;border-radius:20px;padding:22px clamp(18px,4vw,28px) 26px;background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgb(0 0 0/.3)}
+.authdialog::backdrop{background:rgb(10 12 14/.55)}
+.dialoghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.dialoghead h2{font-size:22px}
+.authdialog .x{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media (max-width:900px){
+  .authmain{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:0}
+  .authstage{height:clamp(240px,38vh,320px);border-radius:22px}
+  .stagecap{bottom:12px;font-size:14px;padding:7px 14px}
+  .authpanel{max-width:none;justify-self:stretch}
+}
+@media (max-width:560px){
+  .authback .long{display:none}
+  .authback .short{display:inline}
+  .forgotrow{flex-wrap:wrap}
+}

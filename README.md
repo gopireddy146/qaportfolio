@@ -80,7 +80,7 @@ Each item opens one page at a time; the address shows it (`#about`, `#skills` �
 
 ## Editing your portfolio
 
-**Only you see Edit portfolio, after you log in.** Open **Menu → Log in** (or go to `login/`), enter your username and password, and you land on Edit portfolio. Visitors don't need to log in: every page is open to read. On a device where you've logged in, the menu shows **Edit portfolio** and **Log out** instead of **Log in**. Typing `#edit` without logging in opens the Log in page. Details: [Log in](#log-in).
+**Edit portfolio needs a login.** Press **Log in** beside Menu, and after logging in you land on Edit portfolio. Typing `#edit` without logging in opens the Log in page. Details: [Log in](#log-in).
 
 Open **Menu → Edit portfolio**.
 
@@ -119,41 +119,65 @@ You can also edit `js/profile-data.js` directly on GitHub; the site reads it on 
 
 ## Log in
 
-Only the owner logs in. Logging in shows **Edit portfolio** and **Log out** on that phone or computer; visitors read every page without logging in.
+**Anyone can read the site without logging in.** The home page opens as usual, with a **Log in** button beside **Menu**. Visitors see a **sample portfolio** ("Your Name", you@example.com, a sample picture): no real person's name, email, phone or photo is shown.
+
+**Doing anything needs a login.** These send a visitor to the Log in page, and back to the same place after logging in:
+
+| Needs a login | Open to everyone |
+|---|---|
+| Course lessons (Start learning, module pages) | Home, About, Skills, Experience, Projects |
+| Notes pages and Drafts | Course list and each course's outline |
+| Edit portfolio, Add media, Add link | Languages, Notes list |
+| Typing in the contact form | Resume builder templates (to look at) |
+| Create a resume, choosing a template | Media and Links (to look at) |
+
+A page is locked with `data-gate` on its `js/auth.js` script tag (built by `tools/build.py` for lessons and notes pages, and `tools/drafts_page.py`). An action is locked with `data-needs-login` on the button, link or form; the value, when given, is the page to come back to.
+
+### The Log in page
+
+No site header or menu: the **QA Portfolio** name on top, an animated 3D character on one side (above the form on a phone) and the form on the other, with **Log in** and **Sign up** tabs.
+
+**The character** (`js/login-character.js`, made with Three.js in `login/lib/`):
+- Idle, it looks at the pointer and blinks.
+- Typing a name, username or email, it turns to the form and its eyes follow the text cursor.
+- In any password box it closes its eyes and looks away. Pressing **Show** never lets it peek: its eyes stay closed and it covers them with its hands. Leaving the password box opens its eyes.
+- Fields say what they are with `data-character="watch"` or `data-character="secret"`. The stage element `login-character` carries `data-mode` (idle, watch, secret, cover) and `data-eyes` (open, closed) for tests.
+
+**Log in**
 
 | What you type | What the page says |
 |---|---|
-| Nothing | *Enter your username and password.* (each empty box is marked) |
-| Wrong username, right password | *The username is wrong.* Username box: *Please enter a valid username.* |
-| Right username, wrong password | *The password is wrong.* Password box: *Please enter the correct password.* |
+| Nothing | *Enter your username or email and your password.* (each empty box is marked) |
+| Wrong username, right password | *The username is wrong.* Box: *Please enter a valid username or email.* |
+| Right username, wrong password | *The password is wrong.* Box: *Please enter the correct password.* |
 | Both wrong | *The username and password are both wrong.* Both boxes marked. |
-| Both right | Opens Edit portfolio. |
+| Both right | Back to the page that asked for the login, or Edit portfolio. |
 
-- **Username:** your email. Spaces around it and capital letters don't matter. The password must match exactly.
-- **Keep me logged in on this device for 30 days:** ticked, the login stays for 30 days; not ticked, it ends when the browser is closed.
-- **Log out:** in the Menu, on the Edit portfolio page, or on the Log in page.
+- **Keep me logged in for 30 days:** ticked, the login stays 30 days; not ticked, it ends when the browser closes.
+- **Log out:** beside Menu, in the Menu, or on the Log in page.
 - **Testing and live sites have separate logins,** even in the same browser.
 
-**How the check works.** The username and password are never stored in the site or the repository. `data/login.json` holds only PBKDF2-SHA-256 values made from them with a random salt; the Log in page makes the same values from what you type and compares them. The site is public, so anyone can download that file and try to guess the password offline: **use a password you use nowhere else**.
+**Sign up** asks for full name, email, username, confirm username, password and confirm password, and checks each one (username: 3 to 20 letters, numbers, dots or underscores, starting with a letter; password: at least 8 characters with a letter and a number). **Forgot username?** and **Forgot password?** open pop-ups: enter the email (or username), get a link by email, and the link opens a pop-up to set a new username or a new password.
 
-**What the login protects.** It decides who sees the editing tools. It does not stop anyone from changing your site: nothing reaches GitHub without your GitHub token, and only you have it. Never share the token.
+**Accounts for everyone (sign-up, the forgot links, each person's own portfolio) need the accounts service, which isn't connected yet.** Until it is, those forms check the fields and say plainly that nothing was created or sent. The plan: Firebase Authentication (email and password, free) and a Firestore database for each person's portfolio, so every user edits only their own portfolio and their contact form sends to their own email. Mobile number login with an SMS code comes later; SMS needs a billing card on the Firebase account.
 
-### Change the username or password
+**Today only the site owner can log in.** `data/login.json` holds PBKDF2-SHA-256 values made from the owner's username and password, never the words; the page makes the same values from what is typed and compares them. The site is public, so use a password you use nowhere else. **Site owner? Change the login with your GitHub token** (at the bottom of the Log in page) writes a new `data/login.json`; it works even if you forgot the password, because the token proves it's you. From a terminal: `python tools/make_login.py`.
 
-On the Log in page, choose **Forgot the password, or want to change it?** (logged in, it's also on Edit portfolio). Enter the new username, the new password twice and your GitHub token, then **Save the new login**. It writes a new `data/login.json` to the repository of the site you're on, so the testing site and the live site are changed separately. The new login works about a minute later, after GitHub updates the site. This works even if you've forgotten the password, because the token is the proof that it's you.
-
-From a terminal instead: `python tools/make_login.py` asks for the username and password and writes `data/login.json`.
+**What the login protects.** It decides who sees the editing tools and the locked pages. It is not a lock on the files: GitHub Pages serves every file to anyone who knows its address. Nothing reaches GitHub without your GitHub token, and only you have it. Never share the token.
 
 ### Locators
 
 | Element | `data-testid` |
 |---|---|
+| Header: Log in / Log out | `nav-login-btn`, `nav-logout-btn-head` |
 | Menu: Log in / Edit portfolio / Log out | `nav-login-link`, `nav-edit-link`, `nav-logout-btn` |
-| Form, username, password, Show | `login-form`, `login-username-input`, `login-password-input`, `login-password-show-btn` |
-| Messages | `login-alert`, `login-username-error`, `login-password-error` |
-| Keep me logged in, Log in button | `login-keep-checkbox`, `login-submit-btn` |
+| Tabs | `auth-login-tab`, `auth-signup-tab`, `auth-login-panel`, `auth-signup-panel` |
+| Log in | `login-form`, `login-username-input`, `login-password-input`, `login-password-show-btn`, `login-keep-checkbox`, `login-submit-btn`, `login-alert`, `login-username-error`, `login-password-error` |
+| Sign up | `signup-form`, `signup-name-input`, `signup-email-input`, `signup-username-input`, `signup-confirm-username-input`, `signup-password-input`, `signup-confirm-password-input`, `signup-submit-btn`, `signup-alert` (each input has a matching `-error`) |
+| Forgot pop-ups | `login-forgot-username-btn`, `login-forgot-password-btn`, `forgot-username-dialog`, `forgot-password-dialog`, `forgot-password-email-input`, `forgot-password-send-btn`, `forgot-password-alert` |
+| Character | `login-character` (`data-mode`, `data-eyes`), `login-character-canvas`, `login-character-caption` |
 | Logged-in screen | `login-done-screen`, `login-edit-link`, `login-logout-btn` |
-| Change panel | `change-form`, `change-username-input`, `change-password-input`, `change-confirm-input`, `change-token-input`, `change-submit-btn`, `change-alert` |
+| Owner's change panel | `change-form`, `change-username-input`, `change-password-input`, `change-confirm-input`, `change-token-input`, `change-submit-btn`, `change-alert` |
 
 ---
 
@@ -213,7 +237,8 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 qaportfolio/
 ├── index.html                 The portfolio: the brief home page and every menu page (views)
 ├── resume/index.html          The resume builder
-├── login/index.html           Log in, and the panel to change the login
+├── login/index.html           Log in and Sign up, with the 3D character
+├── login/lib/                 Three.js, used by the character (MIT licence)
 ├── data/login.json            The login check values (never the username or password)
 ├── drafts/
 │   ├── index.html             Drafts: the folder browser
@@ -246,8 +271,10 @@ qaportfolio/
 ├── js/
 │   ├── profile-data.js        Your portfolio content: name, role, photo, skills, experience, projects …
 │   ├── portfolio.js           Home page, menu pages, editing and publishing
-│   ├── menu.js                The Menu panel and the login state (every page)
-│   ├── login.js               Log in: the check, the messages, changing the login
+│   ├── auth.js                The login state and what needs a login (in every page's <head>)
+│   ├── menu.js                The Menu panel (every page)
+│   ├── login.js               Log in, Sign up, Forgot pop-ups, the owner's change panel
+│   ├── login-character.js     The 3D character on the Log in page
 │   ├── main.js                Links section, contact form, back-to-top
 │   ├── contact-settings.js    Contact form delivery: Web3Forms access key
 │   ├── resume-templates.js    Resume templates, sample content, testing keywords
@@ -260,7 +287,7 @@ qaportfolio/
 │   └── media-items.js         The photos and videos shown to everyone in Media
 ├── media/                     Photo and video files shown to everyone (listed in js/media-items.js)
 ├── img/
-│   ├── gopi-portrait.jpg      Photo on the home page (also the first item in Media)
+│   ├── sample-portrait.svg    The sample person's picture (home page and Media)
 │   └── profile-<date>.jpg     A photo published from Edit portfolio
 └── README.md
 ```
@@ -546,7 +573,7 @@ Videos use the site's own controls instead of the phone's built-in ones, so they
 
 **Published items** (from `js/media-items.js`) can be edited and deleted too, but only **in this browser**: other visitors still see the original, and the card says "Changed in this browser". **Restore the original** (in Edit) undoes the changes. A deleted published item leaves a line under the grid, "1 item of the site is deleted in this browser", with **Show them again**. To change or remove a published item for everyone, edit `js/media-items.js`.
 
-Every item shown to everyone has its own link, for example `…/qaportfolio/#media-gopi-portrait`. Opening that link opens the viewer on that item.
+Every item shown to everyone has its own link, for example `…/qaportfolio/#media-sample-portrait`. Opening that link opens the viewer on that item.
 
 ### Add media
 
@@ -567,7 +594,7 @@ Media added this way is saved **in that browser only** (IndexedDB) and marked "A
 
 ```js
 window.SITE_MEDIA = [
-  { type: 'image', title: 'Gopi Reddy', src: 'img/gopi-portrait.jpg', width: 698, height: 554, size: 55807 },
+  { type: 'image', title: 'Sample profile picture', src: 'img/sample-portrait.svg', width: 698, height: 554, size: 891 },
   { type: 'image', title: 'Team outing', src: 'media/team-outing.jpg', width: 4000, height: 3000 },
   { type: 'video', title: 'Framework demo', src: 'media/framework-demo.mp4', thumb: 'media/framework-demo.jpg',
     width: 1920, height: 1080, duration: 95 },
@@ -615,7 +642,7 @@ When a visitor presses **Send message**:
 ### Recommended: Web3Forms (no activation link)
 
 1. Open [web3forms.com](https://web3forms.com), enter **gopireddy1426@gmail.com** and press **Create Access Key**.
-2. The access key arrives by email. Put it in `js/contact-settings.js` (`web3formsKey: '…'`) and commit. **Done:** the key is set, so the live form sends through Web3Forms.
+2. The access key arrives by email. Put it in `js/contact-settings.js` (`web3formsKey: '…'`) and commit. **Now empty on purpose:** a Web3Forms key sends every message to the key owner's inbox, and each portfolio's messages should reach its own person. With the key empty, the form sends to the email in the portfolio (FormSubmit), so the sample portfolio's messages go to you@example.com, which reaches no one.
 3. From then on the form sends through Web3Forms (250 free messages a month). The key is meant to be public: it only lets people send you messages.
 
 With no key in `js/contact-settings.js`, the form uses FormSubmit, below.
@@ -940,7 +967,7 @@ test('pick tomorrow in the date wheel', async ({ page }) => {
 - Edit a published item: "Changed in this browser" appears; Restore the original brings it back
 - Delete a published item: it disappears, the "deleted in this browser" line appears, its `#media-…` link no longer opens it; Show them again brings it back
 - Added, edited and deleted items stay that way after a reload
-- Opening `#media-gopi-portrait` opens the viewer on that photo
+- Opening `#media-sample-portrait` opens the viewer on that photo
 
 **Home page and menu**
 - The home page shows only the brief; About, Skills … are hidden until opened from the Menu

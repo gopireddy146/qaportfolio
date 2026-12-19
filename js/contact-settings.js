@@ -11,5 +11,5 @@
    its one-time "Activate Form" email link clicked first.
    ============================================================ */
 window.CONTACT_SETTINGS = {
-  web3formsKey: '61d86e45-eeda-49e1-bc9f-f7865b8770ff',
+  web3formsKey: '',  // empty: each portfolio's messages go to its own email (the sample's is you@example.com)
 };

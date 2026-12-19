@@ -234,7 +234,7 @@
       el('h3', { 'data-testid': 'resume-template-name' }, t.name),
       el('p', { class: 'tbest' }, t.bestFor),
       el('p', { class: 'torder' }, el('b', {}, 'Order: '), t.sections.map(k => (t.labels[k] || NAMES[k])).join(' → ')),
-      el('button', { type: 'button', class: 'btn solid small', 'data-testid': 'resume-template-use-btn', 'data-template': t.id,
+      el('button', { type: 'button', class: 'btn solid small', 'data-testid': 'resume-template-use-btn', 'data-template': t.id, 'data-needs-login': '',
         onclick: () => {
           const r = { id: newId(), name: `My ${t.name.replace(' · ', ' ')} resume`.slice(0, 60), template: t.id, updated: Date.now(), jd: '', data: dataFromTemplate(t) };
           db.resumes.push(r);

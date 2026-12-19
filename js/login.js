@@ -1,29 +1,69 @@
 /* ============================================================
-   The owner's Log in page.
-   data/login.json holds PBKDF2-SHA-256 values made from the username and the
-   password (never the words themselves). What is typed is turned into the same
-   values here and compared, so each wrong field gets its own message.
-   The Change panel writes a new data/login.json to the repository with the
-   owner's GitHub token, which is the real proof of who is asking.
+   Log in and Sign up.
+
+   Log in: data/login.json holds PBKDF2-SHA-256 values made from the owner's
+   username and password (never the words). What is typed is turned into the same
+   values and compared, so each wrong field gets its own message.
+
+   Sign up, Forgot username and Forgot password check every field here. Making
+   the account and sending the email link need the accounts service
+   (window.QAAccounts, added with Firebase). Until it is connected the forms say so
+   and nothing is sent.
+
+   Change (site owner): writes a new data/login.json with the GitHub token.
    ============================================================ */
 (() => {
   const $ = id => document.getElementById(id);
   const auth = window.portfolioAuth;
+  const accounts = () => window.QAAccounts || null;
   const CHECK_URL = '../data/login.json';
-  const AFTER_LOGIN = '../index.html#edit';
+  const params = new URLSearchParams(location.search);
+  const afterLogin = () => {
+    const n = auth.safeNext(params.get('next') || '');
+    return n || '../index.html#edit';
+  };
   const enc = new TextEncoder();
-  const screens = { login: $('login-screen'), done: $('login-done-screen'), change: $('change-screen') };
-  const titles = { login: 'login-title', done: 'login-done-title', change: 'change-title' };
-  const pageTitles = { login: 'Log in', done: 'You’re logged in', change: 'Change the login' };
+  const NOT_READY = 'Accounts aren’t switched on yet, so ';
 
-  /* ---------- Screens ---------- */
+  /* ---------- Screens and tabs ---------- */
+  const screens = { login: $('login-screen'), done: $('login-done-screen'), change: $('change-screen') };
+  const pageTitle = { login: 'Log in', signup: 'Sign up', done: 'You’re logged in', change: 'Change the owner’s login' };
+  const tabs = { login: $('auth-login-tab'), signup: $('auth-signup-tab') };
+  const panels = { login: $('auth-login-panel'), signup: $('auth-signup-panel') };
+  let tab = 'login';
+  const setTitle = name => { document.title = `${pageTitle[name]} · QA Portfolio`; };
+  const selectTab = (name, { focus = '', remember = true } = {}) => {
+    tab = name;
+    for (const k of Object.keys(tabs)) {
+      const on = k === name;
+      tabs[k].setAttribute('aria-selected', String(on));
+      tabs[k].tabIndex = on ? 0 : -1;
+      panels[k].hidden = !on;
+    }
+    setTitle(name);
+    if (remember) history.replaceState(null, '', location.pathname + location.search + (name === 'signup' ? '#signup' : ''));
+    if (focus === 'tab') tabs[name].focus();
+    if (focus === 'heading') (name === 'signup' ? $('signup-title') : $('login-title')).focus();
+  };
   const show = (name, focus) => {
     for (const [k, n] of Object.entries(screens)) n.hidden = k !== name;
-    document.title = `${pageTitles[name]} · Gopi Reddy`;
-    if (focus) $(titles[name]).focus();
+    $('login-owner-row').hidden = name !== 'login';
+    if (name === 'login') selectTab(location.hash === '#signup' ? 'signup' : tab, { remember: false });
+    else setTitle(name);
+    if (focus && name !== 'login') $({ done: 'login-done-title', change: 'change-title' }[name]).focus();
   };
   const route = focus => show(location.hash === '#change' ? 'change' : auth.loggedIn() ? 'done' : 'login', focus);
   window.addEventListener('hashchange', () => route(true));
+  Object.entries(tabs).forEach(([name, btn]) => {
+    btn.addEventListener('click', () => selectTab(name));
+    btn.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      selectTab(e.key === 'Home' ? 'login' : e.key === 'End' ? 'signup' : name === 'login' ? 'signup' : 'login', { focus: 'tab' });
+    });
+  });
+  $('login-to-signup-btn').addEventListener('click', () => selectTab('signup', { focus: 'heading' }));
+  $('signup-to-login-btn').addEventListener('click', () => selectTab('login', { focus: 'heading' }));
   $('change-back-link').addEventListener('click', e => {
     e.preventDefault();
     history.pushState(null, '', location.pathname + location.search);
@@ -54,11 +94,31 @@
   const clearOnType = (form, alertId) => form.querySelectorAll('input:not([type=checkbox])').forEach(input =>
     input.addEventListener('input', () => {
       setErr(input, '');
-      if (![...form.querySelectorAll('[aria-invalid=true]')].length && $(alertId).dataset.tone !== 'ok') alertBox(alertId, '');
+      if (!form.querySelector('[aria-invalid=true]') && !['ok', 'info'].includes($(alertId).dataset.tone)) alertBox(alertId, '');
     }));
   const busy = (btn, on, text) => { btn.disabled = on; btn.textContent = text; };
+  const firstBad = form => {
+    const bad = form.querySelector('[aria-invalid=true]');
+    if (bad) bad.focus();
+    return bad;
+  };
 
-  /* ---------- The check ---------- */
+  /* ---------- Field rules (shared by Sign up and the Forgot pop-ups) ---------- */
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const USERNAME = /^[A-Za-z][A-Za-z0-9._]{2,19}$/;
+  const rules = {
+    name: v => !v ? 'Enter your full name.' : v.length < 2 ? 'Use at least 2 letters.'
+      : !/^[\p{L}][\p{L} .'-]*$/u.test(v) ? 'Use letters, spaces, dots, apostrophes or hyphens.' : '',
+    email: v => !v ? 'Enter your email.' : !EMAIL.test(v) ? 'Enter a valid email, like name@example.com.' : '',
+    username: v => !v ? 'Enter a username.' : !USERNAME.test(v) ? 'Use 3 to 20 letters, numbers, dots or underscores, starting with a letter.' : '',
+    sameUsername: (v, first) => !v ? 'Type the username again.' : v.toLowerCase() !== first.toLowerCase() ? 'The usernames don’t match.' : '',
+    password: v => !v ? 'Enter a password.' : v.length < 8 ? 'Use at least 8 characters.'
+      : !/[A-Za-z]/.test(v) || !/\d/.test(v) ? 'Use at least one letter and one number.' : '',
+    samePassword: (v, first) => !v ? 'Type the password again.' : v !== first ? 'The passwords don’t match.' : '',
+    userOrEmail: v => !v ? 'Enter your username or email.' : v.includes('@') ? rules.email(v) : rules.username(v),
+  };
+
+  /* ---------- The owner's check ---------- */
   const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
   const derive = async (kind, text, salt, iterations) => {
@@ -89,10 +149,10 @@
     const user = userIn.value.trim();
     const pass = passIn.value;
     alertBox('login-alert', '');
-    setErr(userIn, user ? '' : 'Enter your username.');
+    setErr(userIn, user ? '' : 'Enter your username or email.');
     setErr(passIn, pass ? '' : 'Enter your password.');
     if (!user || !pass) {
-      alertBox('login-alert', !user && !pass ? 'Enter your username and password.' : !user ? 'Enter your username.' : 'Enter your password.');
+      alertBox('login-alert', !user && !pass ? 'Enter your username or email and your password.' : !user ? 'Enter your username or email.' : 'Enter your password.');
       (user ? passIn : userIn).focus();
       return;
     }
@@ -114,10 +174,10 @@
     if (okUser && okPass) {
       auth.logIn($('login-keep-checkbox').checked);
       passIn.value = '';
-      location.assign(AFTER_LOGIN);
+      location.assign(afterLogin());
       return;
     }
-    if (!okUser) setErr(userIn, 'Please enter a valid username.');
+    if (!okUser) setErr(userIn, 'Please enter a valid username or email.');
     if (!okPass) setErr(passIn, 'Please enter the correct password.');
     alertBox('login-alert', !okUser && !okPass ? 'The username and password are both wrong.'
       : !okUser ? 'The username is wrong.' : 'The password is wrong.');
@@ -126,19 +186,107 @@
     first.select();
   });
 
-  /* ---------- Change the login ---------- */
+  /* ---------- Sign up ---------- */
+  const signupForm = $('signup-form');
+  const signupBtn = $('signup-submit-btn');
+  const su = id => $(`signup-${id}-input`);
+  clearOnType(signupForm, 'signup-alert');
+  signupForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (signupBtn.disabled) return;
+    const v = id => su(id).value.trim();
+    alertBox('signup-alert', '');
+    setErr(su('name'), rules.name(v('name')));
+    setErr(su('email'), rules.email(v('email')));
+    setErr(su('username'), rules.username(v('username')));
+    setErr(su('confirm-username'), rules.sameUsername(v('confirm-username'), v('username')));
+    setErr(su('password'), rules.password(su('password').value));
+    setErr(su('confirm-password'), rules.samePassword(su('confirm-password').value, su('password').value));
+    if (firstBad(signupForm)) { alertBox('signup-alert', 'Fix the fields marked below.'); return; }
+    const service = accounts();
+    if (!service) { alertBox('signup-alert', NOT_READY + 'no account was made yet. Sign-up opens soon.', 'info'); return; }
+    busy(signupBtn, true, 'Creating your account…');
+    try {
+      await service.signUp({ name: v('name'), email: v('email'), username: v('username'), password: su('password').value });
+      auth.logIn(false);
+      location.assign('../index.html#edit');
+    } catch (err) {
+      alertBox('signup-alert', err.message || 'Couldn’t create the account. Try again.');
+      if (err.field) setErr(su(err.field), err.message);
+    } finally { busy(signupBtn, false, 'Sign up'); }
+  });
+
+  /* ---------- Forgot username / password pop-ups ---------- */
+  const forgot = (kind, { first, firstRule, newRules, send, save }) => {
+    const dlg = $(`forgot-${kind}-dialog`);
+    const form = $(`forgot-${kind}-form`);
+    const step = name => {
+      form.dataset.step = name;
+      form.querySelectorAll('[data-step-panel]').forEach(p => { p.hidden = p.dataset.stepPanel !== name; });
+    };
+    clearOnType(form, `forgot-${kind}-alert`);
+    $(`login-forgot-${kind}-btn`).addEventListener('click', () => {
+      step('email');
+      alertBox(`forgot-${kind}-alert`, '');
+      form.querySelectorAll('input').forEach(i => setErr(i, ''));
+      const typed = userIn.value.trim();
+      if (typed && !$(first).value) $(first).value = kind === 'username' && !typed.includes('@') ? '' : typed;
+      dlg.showModal();
+      $(first).focus();
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      alertBox(`forgot-${kind}-alert`, '');
+      const service = accounts();
+      if (form.dataset.step === 'email') {
+        const input = $(first);
+        setErr(input, firstRule(input.value.trim()));
+        if (firstBad(form)) return;
+        if (!service) { alertBox(`forgot-${kind}-alert`, NOT_READY + 'no link was sent. This opens soon.', 'info'); return; }
+        try { await send(service, input.value.trim()); alertBox(`forgot-${kind}-alert`, 'Check your email: we sent you a link. Open it on this device to continue.', 'ok'); }
+        catch (err) { alertBox(`forgot-${kind}-alert`, err.message || 'Couldn’t send the link. Try again.'); }
+        return;
+      }
+      newRules();
+      if (firstBad(form)) return;
+      try { await save(service); alertBox(`forgot-${kind}-alert`, kind === 'password' ? 'Saved. Log in with your new password.' : 'Saved. Log in with your new username.', 'ok'); }
+      catch (err) { alertBox(`forgot-${kind}-alert`, err.message || 'Couldn’t save. Try again.'); }
+    });
+    return { dlg, step };
+  };
+  forgot('username', {
+    first: 'forgot-username-email-input', firstRule: rules.email,
+    newRules: () => {
+      const n = $('forgot-username-new-input'), c = $('forgot-username-confirm-input');
+      setErr(n, rules.username(n.value.trim()));
+      setErr(c, rules.sameUsername(c.value.trim(), n.value.trim()));
+    },
+    send: (s, email) => s.sendUsernameLink(email),
+    save: s => s.setUsername($('forgot-username-new-input').value.trim()),
+  });
+  forgot('password', {
+    first: 'forgot-password-email-input', firstRule: rules.userOrEmail,
+    newRules: () => {
+      const n = $('forgot-password-new-input'), c = $('forgot-password-confirm-input');
+      setErr(n, rules.password(n.value));
+      setErr(c, rules.samePassword(c.value, n.value));
+    },
+    send: (s, who) => s.sendPasswordLink(who),
+    save: s => s.setPassword($('forgot-password-new-input').value),
+  });
+
+  /* ---------- Change the owner's login (GitHub token) ---------- */
   const gh = (() => { try { return JSON.parse(localStorage.getItem('portfolio-github-v1') || '{}') || {}; } catch { return {}; } })();
   const repo = (() => {  // on github.io the address names the repository; elsewhere use the one saved in Edit portfolio
     const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
-    const first = location.pathname.split('/').filter(Boolean)[0];
-    if (m && first && first !== 'login') return `${m[1]}/${first}`;
+    const firstSeg = location.pathname.split('/').filter(Boolean)[0];
+    if (m && firstSeg && firstSeg !== 'login') return `${m[1]}/${firstSeg}`;
     return gh.repo || 'gopireddy146/qaportfolio';
   })();
   const branch = gh.branch || 'main';
   $('change-repo-text').textContent = `Saves to the repository ${repo} (${branch} branch).`;
   const tokenIn = $('change-token-input');
   try { tokenIn.value = gh.token || sessionStorage.getItem('portfolio-github-token') || ''; } catch { tokenIn.value = gh.token || ''; }
-
   const apiError = status => ({
     401: 'GitHub says the token is wrong or has expired. Make a new token and paste it again.',
     403: 'This token can’t write to the repository. Give it “Contents: Read and write” for this repository.',
@@ -160,7 +308,6 @@
     catch { throw new Error(OFFLINE); }
     if (!res.ok) throw new Error(apiError(res.status));
   };
-
   const changeForm = $('change-form');
   const nUser = $('change-username-input');
   const nPass = $('change-password-input');
@@ -178,8 +325,7 @@
     setErr(nPass, pass.length >= 8 ? '' : pass ? 'Use at least 8 characters.' : 'Enter the new password.');
     setErr(nConfirm, !nConfirm.value ? 'Type the new password again.' : nConfirm.value !== pass ? 'The two passwords don’t match.' : '');
     setErr(tokenIn, token ? '' : 'Paste your GitHub access token.');
-    const bad = changeForm.querySelector('[aria-invalid=true]');
-    if (bad) { alertBox('change-alert', 'Fix the fields marked below.'); bad.focus(); return; }
+    if (firstBad(changeForm)) { alertBox('change-alert', 'Fix the fields marked below.'); return; }
     if (noCrypto()) { alertBox('change-alert', NO_CRYPTO); return; }
     busy(changeBtn, true, 'Saving…');
     try {

@@ -3,154 +3,276 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Log in · Gopi Reddy</title>
+  <title>Log in · QA Portfolio</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Owner login for Gopi Reddy's QA portfolio. Visitors don't need to log in.">
+  <meta name="description" content="Log in or sign up to QA Portfolio to make and edit your own testing portfolio.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/login.css">
+  <script src="../js/auth.js"></script>
 </head>
-<body id="page-body" data-testid="page-body">
-  <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
-  <header id="site-header" data-testid="site-header" class="head">
-    <nav id="main-nav" data-testid="main-nav" class="nav wrap" aria-label="Main">
-      <a href="../index.html#home" id="nav-logo-link" data-testid="nav-logo-link" class="logo" aria-label="Home">
-        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e8251a"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span id="nav-logo-text" data-testid="nav-logo-text">Gopi Reddy</span>
-      </a>
-      <div class="navright">
-        <a href="../index.html#contact" id="nav-contact-btn" data-testid="nav-contact-btn" class="btn solid navcta">Contact me</a>
-        <button type="button" id="nav-menu-toggle-btn" data-testid="nav-menu-toggle-btn" class="menubtn"
-                aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu-dialog">
-          <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="mlabel">Menu</span>
-        </button>
-      </div>
-    </nav>
+<body id="page-body" data-testid="page-body" class="authpage">
+  <a href="#auth-panel" id="skip-link" data-testid="skip-link" class="skip">Skip to the form</a>
+
+  <header class="authtop" id="auth-top" data-testid="auth-top">
+    <a href="../index.html" class="authbrand" id="auth-brand-link" data-testid="auth-brand-link" aria-label="QA Portfolio home">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e8251a"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="auth-brand-text" data-testid="auth-brand-text">QA Portfolio</span>
+    </a>
+    <a href="../index.html" class="authback" id="auth-back-link" data-testid="auth-back-link"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="long">Back to the portfolio</span><span class="short">Back</span></a>
   </header>
-  <dialog id="site-menu-dialog" data-testid="site-menu-dialog" class="drawer" aria-labelledby="site-menu-title">
-    <div class="drawerhead">
-      <p id="site-menu-title" data-testid="site-menu-title" class="drawertitle">Menu</p>
-      <button type="button" id="site-menu-close-btn" data-testid="site-menu-close-btn" class="x" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
-    </div>
-    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume">Resume builder</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li class="owner-only"><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
-  </dialog>
-  <main id="main-content" data-testid="main-content">
-    <section class="band loginband" aria-labelledby="login-title">
-      <div class="wrap loginwrap">
 
-        <!-- ========== Log in ========== -->
-        <div id="login-screen" data-testid="login-screen">
-          <p class="eyebrow">Owner only</p>
+  <main class="authmain" id="main-content" data-testid="main-content">
+
+    <!-- ========== The character ========== -->
+    <section class="authstage" id="login-character" data-testid="login-character" data-mode="idle" aria-label="Animated character">
+      <canvas id="login-character-canvas" data-testid="login-character-canvas" aria-hidden="true"></canvas>
+      <p class="stagecap" id="login-character-caption" data-testid="login-character-caption" aria-hidden="true">Hi! Log in or sign up.</p>
+    </section>
+
+    <!-- ========== The forms ========== -->
+    <section class="authpanel" id="auth-panel" data-testid="auth-panel" tabindex="-1">
+
+      <div id="login-screen" data-testid="login-screen">
+        <div class="authtabs" role="tablist" aria-label="Log in or sign up" id="auth-tabs" data-testid="auth-tabs">
+          <button type="button" role="tab" id="auth-login-tab" data-testid="auth-login-tab" aria-selected="true" aria-controls="auth-login-panel">Log in</button>
+          <button type="button" role="tab" id="auth-signup-tab" data-testid="auth-signup-tab" aria-selected="false" aria-controls="auth-signup-panel" tabindex="-1">Sign up</button>
+        </div>
+
+        <!-- Log in -->
+        <div role="tabpanel" id="auth-login-panel" data-testid="auth-login-panel" aria-labelledby="auth-login-tab">
           <h1 id="login-title" data-testid="login-title" tabindex="-1">Log in</h1>
-          <p class="lead">Log in to edit this portfolio. Visitors don’t need to log in: every page is open to read.</p>
-
-          <form id="login-form" data-testid="login-form" class="card form loginform" novalidate aria-labelledby="login-title">
+          <p class="authlead">Welcome back. Log in with your username or email.</p>
+          <form id="login-form" data-testid="login-form" class="authform" novalidate aria-labelledby="login-title">
             <div class="alert" id="login-alert" data-testid="login-alert" role="alert" hidden></div>
             <div class="field">
-              <label for="login-username-input" id="login-username-label">Username</label>
-              <input type="text" id="login-username-input" data-testid="login-username-input" name="username" autocomplete="username"
-                     inputmode="email" spellcheck="false" autocapitalize="none" aria-describedby="login-username-error" aria-invalid="false">
+              <label for="login-username-input" id="login-username-label">Username or email</label>
+              <input type="text" id="login-username-input" data-testid="login-username-input" name="login-username" autocomplete="username" inputmode="email"
+                     spellcheck="false" autocapitalize="none" aria-describedby="login-username-error" aria-invalid="false" data-character="watch">
               <p class="error" id="login-username-error" data-testid="login-username-error"></p>
             </div>
             <div class="field">
               <label for="login-password-input" id="login-password-label">Password</label>
               <div class="pwbox">
                 <input type="password" id="login-password-input" data-testid="login-password-input" name="login-password" autocomplete="current-password"
-                       spellcheck="false" autocapitalize="none" aria-describedby="login-password-error" aria-invalid="false">
+                       spellcheck="false" autocapitalize="none" aria-describedby="login-password-error" aria-invalid="false" data-character="secret">
                 <button type="button" class="pwshow" id="login-password-show-btn" data-testid="login-password-show-btn" aria-controls="login-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
               </div>
-              
               <p class="error" id="login-password-error" data-testid="login-password-error"></p>
             </div>
-            <label class="check" for="login-keep-checkbox"><input type="checkbox" id="login-keep-checkbox" data-testid="login-keep-checkbox" name="keep"> Keep me logged in on this device for 30 days</label>
-            <div class="actions">
-              <button type="submit" id="login-submit-btn" data-testid="login-submit-btn" class="btn solid full">Log in</button>
+            <div class="authrow">
+              <label class="check" for="login-keep-checkbox"><input type="checkbox" id="login-keep-checkbox" data-testid="login-keep-checkbox" name="keep"> Keep me logged in for 30 days</label>
             </div>
+            <div class="forgotrow">
+              <button type="button" class="textlink" id="login-forgot-username-btn" data-testid="login-forgot-username-btn" aria-haspopup="dialog" aria-controls="forgot-username-dialog">Forgot username?</button>
+              <button type="button" class="textlink" id="login-forgot-password-btn" data-testid="login-forgot-password-btn" aria-haspopup="dialog" aria-controls="forgot-password-dialog">Forgot password?</button>
+            </div>
+            <button type="submit" id="login-submit-btn" data-testid="login-submit-btn" class="btn solid full">Log in</button>
           </form>
-          <p class="loginfoot"><a href="#change" id="login-change-link" data-testid="login-change-link">Forgot the password, or want to change it?</a></p>
+          <p class="authswitch">New here? <button type="button" class="textlink" id="login-to-signup-btn" data-testid="login-to-signup-btn">Create an account</button></p>
         </div>
 
-        <!-- ========== Already logged in ========== -->
-        <div id="login-done-screen" data-testid="login-done-screen" hidden>
-          <p class="eyebrow">Owner only</p>
-          <h1 id="login-done-title" data-testid="login-done-title" tabindex="-1">You’re logged in</h1>
-          <p class="lead">On this device you can edit the portfolio. Visitors still see the site as usual.</p>
-          <div class="donebtns">
-            <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Go to Edit portfolio</a>
-            <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">Go to the portfolio</a>
-            <button type="button" id="login-logout-btn" data-testid="login-logout-btn" class="btn small" data-logout>Log out</button>
-          </div>
-          <p class="loginfoot"><a href="#change" id="login-done-change-link" data-testid="login-done-change-link">Change the username or password</a></p>
-        </div>
-
-        <!-- ========== Change the login ========== -->
-        <div id="change-screen" data-testid="change-screen" hidden>
-          <p class="eyebrow">Owner only</p>
-          <h1 id="change-title" data-testid="change-title" tabindex="-1">Change the username or password</h1>
-          <p class="lead">Your GitHub token proves it’s you, so this works even if you forgot the password. The new login is saved to the site’s repository and starts working in about a minute.</p>
-
-          <form id="change-form" data-testid="change-form" class="card form loginform" novalidate aria-labelledby="change-title">
-            <div class="alert" id="change-alert" data-testid="change-alert" role="alert" hidden></div>
+        <!-- Sign up -->
+        <div role="tabpanel" id="auth-signup-panel" data-testid="auth-signup-panel" aria-labelledby="auth-signup-tab" hidden>
+          <h2 id="signup-title" data-testid="signup-title" class="authh" tabindex="-1">Create your account</h2>
+          <p class="authlead">Sign up to make your own portfolio. It starts with sample details that you change to yours.</p>
+          <form id="signup-form" data-testid="signup-form" class="authform" novalidate aria-labelledby="signup-title">
+            <div class="alert" id="signup-alert" data-testid="signup-alert" role="alert" hidden></div>
             <div class="field">
+              <label for="signup-name-input" id="signup-name-label">Full name</label>
+              <input type="text" id="signup-name-input" data-testid="signup-name-input" name="signup-name" autocomplete="name" maxlength="60"
+                     spellcheck="false" autocapitalize="none" aria-describedby="signup-name-error" aria-invalid="false" data-character="watch">
+              <p class="error" id="signup-name-error" data-testid="signup-name-error"></p>
+            </div>
+            <div class="field">
+              <label for="signup-email-input" id="signup-email-label">Email</label>
+              <input type="email" id="signup-email-input" data-testid="signup-email-input" name="signup-email" autocomplete="email" inputmode="email"
+                     spellcheck="false" autocapitalize="none" aria-describedby="signup-email-error signup-email-hint" aria-invalid="false" data-character="watch">
+              <p class="hint" id="signup-email-hint">We send a link here if you forget your username or password.</p>
+              <p class="error" id="signup-email-error" data-testid="signup-email-error"></p>
+            </div>
+            <div class="field">
+              <label for="signup-username-input" id="signup-username-label">Username</label>
+              <input type="text" id="signup-username-input" data-testid="signup-username-input" name="signup-username" autocomplete="username" maxlength="20"
+                     spellcheck="false" autocapitalize="none" aria-describedby="signup-username-error signup-username-hint" aria-invalid="false" data-character="watch">
+              <p class="hint" id="signup-username-hint">3 to 20 letters, numbers, dots or underscores. Starts with a letter.</p>
+              <p class="error" id="signup-username-error" data-testid="signup-username-error"></p>
+            </div>
+            <div class="field">
+              <label for="signup-confirm-username-input" id="signup-confirm-username-label">Confirm username</label>
+              <input type="text" id="signup-confirm-username-input" data-testid="signup-confirm-username-input" name="signup-confirm-username" autocomplete="off" maxlength="20"
+                     spellcheck="false" autocapitalize="none" aria-describedby="signup-confirm-username-error" aria-invalid="false" data-character="watch">
+              <p class="error" id="signup-confirm-username-error" data-testid="signup-confirm-username-error"></p>
+            </div>
+            <div class="field">
+              <label for="signup-password-input" id="signup-password-label">Password</label>
+              <div class="pwbox">
+                <input type="password" id="signup-password-input" data-testid="signup-password-input" name="signup-password" autocomplete="new-password"
+                       spellcheck="false" autocapitalize="none" aria-describedby="signup-password-error signup-password-hint" aria-invalid="false" data-character="secret">
+                <button type="button" class="pwshow" id="signup-password-show-btn" data-testid="signup-password-show-btn" aria-controls="signup-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
+              </div>
+              <p class="hint" id="signup-password-hint">At least 8 characters, with a letter and a number.</p>
+              <p class="error" id="signup-password-error" data-testid="signup-password-error"></p>
+            </div>
+            <div class="field">
+              <label for="signup-confirm-password-input" id="signup-confirm-password-label">Confirm password</label>
+              <div class="pwbox">
+                <input type="password" id="signup-confirm-password-input" data-testid="signup-confirm-password-input" name="signup-confirm-password" autocomplete="new-password"
+                       spellcheck="false" autocapitalize="none" aria-describedby="signup-confirm-password-error" aria-invalid="false" data-character="secret">
+                <button type="button" class="pwshow" id="signup-confirm-password-show-btn" data-testid="signup-confirm-password-show-btn" aria-controls="signup-confirm-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
+              </div>
+              <p class="error" id="signup-confirm-password-error" data-testid="signup-confirm-password-error"></p>
+            </div>
+            <button type="submit" id="signup-submit-btn" data-testid="signup-submit-btn" class="btn solid full">Sign up</button>
+          </form>
+          <p class="authswitch">Already have an account? <button type="button" class="textlink" id="signup-to-login-btn" data-testid="signup-to-login-btn">Log in</button></p>
+        </div>
+      </div>
+
+      <!-- Already logged in -->
+      <div id="login-done-screen" data-testid="login-done-screen" hidden>
+        <h1 id="login-done-title" data-testid="login-done-title" tabindex="-1">You’re logged in</h1>
+        <p class="authlead">On this device you can edit the portfolio, open the notes and start the courses.</p>
+        <div class="donebtns">
+          <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Go to Edit portfolio</a>
+          <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">Go to the portfolio</a>
+          <button type="button" id="login-logout-btn" data-testid="login-logout-btn" class="btn small" data-logout>Log out</button>
+        </div>
+      </div>
+
+      <!-- Site owner: change the login with the GitHub token -->
+      <div id="change-screen" data-testid="change-screen" hidden>
+        <h1 id="change-title" data-testid="change-title" tabindex="-1">Change the owner’s login</h1>
+        <p class="authlead">For the site owner. Your GitHub token proves it’s you, so this works even if you forgot the password. The new login is saved to the site’s repository and works about a minute later.</p>
+        <form id="change-form" data-testid="change-form" class="authform" novalidate aria-labelledby="change-title">
+          <div class="alert" id="change-alert" data-testid="change-alert" role="alert" hidden></div>
+          <div class="field">
               <label for="change-username-input" id="change-username-label">New username</label>
-              <input type="text" id="change-username-input" data-testid="change-username-input" name="newUsername" autocomplete="username"
-                     inputmode="email" spellcheck="false" autocapitalize="none" aria-describedby="change-username-error change-username-hint" aria-invalid="false">
+              <input type="text" id="change-username-input" data-testid="change-username-input" name="change-username" autocomplete="username" inputmode="email"
+                     spellcheck="false" autocapitalize="none" aria-describedby="change-username-error change-username-hint" aria-invalid="false" data-character="watch">
               <p class="hint" id="change-username-hint">Your email works well. Capital letters don’t matter.</p>
               <p class="error" id="change-username-error" data-testid="change-username-error"></p>
             </div>
-            <div class="field">
+          <div class="field">
               <label for="change-password-input" id="change-password-label">New password</label>
               <div class="pwbox">
                 <input type="password" id="change-password-input" data-testid="change-password-input" name="change-password" autocomplete="new-password"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-password-error change-password-hint" aria-invalid="false">
+                       spellcheck="false" autocapitalize="none" aria-describedby="change-password-error change-password-hint" aria-invalid="false" data-character="secret">
                 <button type="button" class="pwshow" id="change-password-show-btn" data-testid="change-password-show-btn" aria-controls="change-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
               </div>
               <p class="hint" id="change-password-hint">At least 8 characters. Use one you don’t use anywhere else: this site is public.</p>
               <p class="error" id="change-password-error" data-testid="change-password-error"></p>
             </div>
-            <div class="field">
+          <div class="field">
               <label for="change-confirm-input" id="change-confirm-label">Type the new password again</label>
               <div class="pwbox">
                 <input type="password" id="change-confirm-input" data-testid="change-confirm-input" name="change-confirm" autocomplete="new-password"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-confirm-error" aria-invalid="false">
+                       spellcheck="false" autocapitalize="none" aria-describedby="change-confirm-error" aria-invalid="false" data-character="secret">
                 <button type="button" class="pwshow" id="change-confirm-show-btn" data-testid="change-confirm-show-btn" aria-controls="change-confirm-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
               </div>
-              
               <p class="error" id="change-confirm-error" data-testid="change-confirm-error"></p>
             </div>
-            <div class="field">
+          <div class="field">
               <label for="change-token-input" id="change-token-label">GitHub access token</label>
               <div class="pwbox">
                 <input type="password" id="change-token-input" data-testid="change-token-input" name="change-token" autocomplete="off"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-token-error change-token-hint" aria-invalid="false">
+                       spellcheck="false" autocapitalize="none" aria-describedby="change-token-error change-token-hint" aria-invalid="false" data-character="secret">
                 <button type="button" class="pwshow" id="change-token-show-btn" data-testid="change-token-show-btn" aria-controls="change-token-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
               </div>
               <p class="hint" id="change-token-hint">The same token you use for Publish in Edit portfolio.</p>
               <p class="error" id="change-token-error" data-testid="change-token-error"></p>
             </div>
-            <p class="hint" id="change-repo-text" data-testid="change-repo-text"></p>
-            <div class="actions">
-              <button type="submit" id="change-submit-btn" data-testid="change-submit-btn" class="btn solid full">Save the new login</button>
-            </div>
-          </form>
-          <p class="loginfoot"><a href="#" id="change-back-link" data-testid="change-back-link">Back</a></p>
-        </div>
-
+          <p class="hint" id="change-repo-text" data-testid="change-repo-text"></p>
+          <button type="submit" id="change-submit-btn" data-testid="change-submit-btn" class="btn solid full">Save the new login</button>
+        </form>
+        <p class="authswitch"><a href="#" id="change-back-link" data-testid="change-back-link">Back to Log in</a></p>
       </div>
+
+      <p class="ownerlink" id="login-owner-row"><a href="#change" id="login-change-link" data-testid="login-change-link">Site owner? Change the login with your GitHub token</a></p>
     </section>
   </main>
-  <footer id="site-footer" data-testid="site-footer" class="band dark foot">
-    <div class="wrap footrow">
-      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">Gopi Reddy</span> · Log in</p>
-      <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
-        <li><a href="../index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
-      </ul>
-    </div>
-  </footer>
-  <script src="../js/profile-data.js"></script>
+
+  <!-- ========== Forgot username ========== -->
+  <dialog id="forgot-username-dialog" data-testid="forgot-username-dialog" class="authdialog" aria-labelledby="forgot-username-title">
+    <form method="dialog" class="dialoghead"><h2 id="forgot-username-title" data-testid="forgot-username-title">Forgot your username?</h2>
+      <button class="x" id="forgot-username-close-btn" data-testid="forgot-username-close-btn" aria-label="Close">×</button></form>
+    <form id="forgot-username-form" data-testid="forgot-username-form" class="authform" novalidate data-step="email">
+      <div class="alert" id="forgot-username-alert" data-testid="forgot-username-alert" role="alert" hidden></div>
+      <div data-step-panel="email">
+        <p class="authlead">Enter the email you signed up with. We’ll send you a link; open it and you can choose a new username.</p>
+        <div class="field">
+              <label for="forgot-username-email-input" id="forgot-username-email-label">Email</label>
+              <input type="email" id="forgot-username-email-input" data-testid="forgot-username-email-input" name="forgot-username-email" autocomplete="email" inputmode="email"
+                     spellcheck="false" autocapitalize="none" aria-describedby="forgot-username-email-error" aria-invalid="false" data-character="watch">
+              <p class="error" id="forgot-username-email-error" data-testid="forgot-username-email-error"></p>
+            </div>
+        <button type="submit" id="forgot-username-send-btn" data-testid="forgot-username-send-btn" class="btn solid full">Send the link</button>
+      </div>
+      <div data-step-panel="new" hidden>
+        <p class="authlead">Choose a new username. You’ll log in with it from now on.</p>
+        <div class="field">
+              <label for="forgot-username-new-input" id="forgot-username-new-label">New username</label>
+              <input type="text" id="forgot-username-new-input" data-testid="forgot-username-new-input" name="forgot-username-new" autocomplete="username" maxlength="20"
+                     spellcheck="false" autocapitalize="none" aria-describedby="forgot-username-new-error forgot-username-new-hint" aria-invalid="false" data-character="watch">
+              <p class="hint" id="forgot-username-new-hint">3 to 20 letters, numbers, dots or underscores. Starts with a letter.</p>
+              <p class="error" id="forgot-username-new-error" data-testid="forgot-username-new-error"></p>
+            </div>
+        <div class="field">
+              <label for="forgot-username-confirm-input" id="forgot-username-confirm-label">Confirm new username</label>
+              <input type="text" id="forgot-username-confirm-input" data-testid="forgot-username-confirm-input" name="forgot-username-confirm" autocomplete="off" maxlength="20"
+                     spellcheck="false" autocapitalize="none" aria-describedby="forgot-username-confirm-error" aria-invalid="false" data-character="watch">
+              <p class="error" id="forgot-username-confirm-error" data-testid="forgot-username-confirm-error"></p>
+            </div>
+        <button type="submit" id="forgot-username-save-btn" data-testid="forgot-username-save-btn" class="btn solid full">Save the new username</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========== Forgot password ========== -->
+  <dialog id="forgot-password-dialog" data-testid="forgot-password-dialog" class="authdialog" aria-labelledby="forgot-password-title">
+    <form method="dialog" class="dialoghead"><h2 id="forgot-password-title" data-testid="forgot-password-title">Forgot your password?</h2>
+      <button class="x" id="forgot-password-close-btn" data-testid="forgot-password-close-btn" aria-label="Close">×</button></form>
+    <form id="forgot-password-form" data-testid="forgot-password-form" class="authform" novalidate data-step="email">
+      <div class="alert" id="forgot-password-alert" data-testid="forgot-password-alert" role="alert" hidden></div>
+      <div data-step-panel="email">
+        <p class="authlead">Enter your username or email. We’ll send a link to your email; open it and you can set a new password.</p>
+        <div class="field">
+              <label for="forgot-password-email-input" id="forgot-password-email-label">Username or email</label>
+              <input type="text" id="forgot-password-email-input" data-testid="forgot-password-email-input" name="forgot-password-email" autocomplete="username" inputmode="email"
+                     spellcheck="false" autocapitalize="none" aria-describedby="forgot-password-email-error" aria-invalid="false" data-character="watch">
+              <p class="error" id="forgot-password-email-error" data-testid="forgot-password-email-error"></p>
+            </div>
+        <button type="submit" id="forgot-password-send-btn" data-testid="forgot-password-send-btn" class="btn solid full">Send the link</button>
+      </div>
+      <div data-step-panel="new" hidden>
+        <p class="authlead">Set a new password. You’ll log in with it from now on.</p>
+        <div class="field">
+              <label for="forgot-password-new-input" id="forgot-password-new-label">New password</label>
+              <div class="pwbox">
+                <input type="password" id="forgot-password-new-input" data-testid="forgot-password-new-input" name="forgot-password-new" autocomplete="new-password"
+                       spellcheck="false" autocapitalize="none" aria-describedby="forgot-password-new-error forgot-password-new-hint" aria-invalid="false" data-character="secret">
+                <button type="button" class="pwshow" id="forgot-password-new-show-btn" data-testid="forgot-password-new-show-btn" aria-controls="forgot-password-new-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
+              </div>
+              <p class="hint" id="forgot-password-new-hint">At least 8 characters, with a letter and a number.</p>
+              <p class="error" id="forgot-password-new-error" data-testid="forgot-password-new-error"></p>
+            </div>
+        <div class="field">
+              <label for="forgot-password-confirm-input" id="forgot-password-confirm-label">Confirm new password</label>
+              <div class="pwbox">
+                <input type="password" id="forgot-password-confirm-input" data-testid="forgot-password-confirm-input" name="forgot-password-confirm" autocomplete="new-password"
+                       spellcheck="false" autocapitalize="none" aria-describedby="forgot-password-confirm-error" aria-invalid="false" data-character="secret">
+                <button type="button" class="pwshow" id="forgot-password-confirm-show-btn" data-testid="forgot-password-confirm-show-btn" aria-controls="forgot-password-confirm-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
+              </div>
+              <p class="error" id="forgot-password-confirm-error" data-testid="forgot-password-confirm-error"></p>
+            </div>
+        <button type="submit" id="forgot-password-save-btn" data-testid="forgot-password-save-btn" class="btn solid full">Save the new password</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="../js/menu.js"></script>
   <script src="../js/login.js"></script>
+  <script type="module" src="../js/login-character.js"></script>
 </body>
 </html>

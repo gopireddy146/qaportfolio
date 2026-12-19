@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 698 554" width="698" height="554" role="img" aria-label="Sample profile picture">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3238"/><stop offset="1" stop-color="#14191d"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d1d7"/><stop offset="1" stop-color="#9aa5ad"/></linearGradient>
+  </defs>
+  <rect width="698" height="554" fill="url(#bg)"/>
+  <circle cx="349" cy="220" r="104" fill="url(#skin)"/>
+  <path d="M137 554c18-118 104-196 212-196s194 78 212 196z" fill="url(#skin)"/>
+  <rect x="300" y="300" width="98" height="70" rx="30" fill="#aab4bb"/>
+  <text x="349" y="520" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="28" font-weight="600" fill="#e8251a" letter-spacing="3">SAMPLE</text>
+</svg>

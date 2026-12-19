@@ -14,7 +14,7 @@ html = f'''<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Drafts · Gopi Reddy</title>
+  <title>Drafts · QA Portfolio</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Draft study notes for software testers: Playwright, TypeScript, Python, SQL and API testing. Open the PDFs or download every file.">
   <meta name="claude:search" content="Drafts folder on a QA portfolio: a file browser with folders of study notes for testers. PDFs open in a built-in reader and every PDF and zip can be downloaded.">
@@ -23,6 +23,7 @@ html = f'''<!DOCTYPE html>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/drafts.css">
+  <script src="../js/auth.js" data-gate></script>
 </head>
 <body id="page-body" data-testid="page-body">
   <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
@@ -84,7 +85,7 @@ html = f'''<!DOCTYPE html>
 
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
-      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">Gopi Reddy</span> · Drafts</p>
+      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Drafts</p>
       <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
         <li><a href="../index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
         <li><a href="../notes/" id="footer-notes-link" data-testid="footer-notes-link">Notes</a></li>

@@ -14,7 +14,7 @@ html = f'''<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resume builder · Gopi Reddy</title>
+  <title>Resume builder · QA Portfolio</title>
   <meta name="description" content="Free ATS-friendly resume builder for software testers: fresher and experienced templates, a resume check, job-description keyword match and PDF download.">
   <meta name="claude:search" content="Resume builder for software testing jobs: pick a beginner or experienced template, edit every section, see a live A4 preview, check the resume against recruiter and ATS rules, match it to a job description and download a PDF.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,7 @@ html = f'''<!DOCTYPE html>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/resume.css">
+  <script src="../js/auth.js"></script>
 </head>
 <body id="page-body" data-testid="page-body" data-screen="list" data-pane="edit">
   <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
@@ -37,7 +38,7 @@ html = f'''<!DOCTYPE html>
             <h1 id="resume-title" data-testid="resume-title">Resume builder</h1>
             <p class="lead">Make an ATS-friendly resume for testing jobs: pick a template for freshers or experienced testers, fill in your details, check it against what recruiters look for, and download a PDF.</p>
           </div>
-          <a href="#new" id="resume-new-link" data-testid="resume-new-link" class="btn solid">{PLUS}<span>Create a resume</span></a>
+          <a href="#new" id="resume-new-link" data-testid="resume-new-link" class="btn solid" data-needs-login="">{PLUS}<span>Create a resume</span></a>
         </div>
         <h2 id="resume-list-title" data-testid="resume-list-title" class="listtitle">My resumes</h2>
         <ul id="resume-list" data-testid="resume-list" class="rlist"></ul>
@@ -95,9 +96,9 @@ html = f'''<!DOCTYPE html>
             <select id="resume-template-select" data-testid="resume-template-select" name="resumeTemplate"></select>
           </div>
           <div class="edbtns">
-            <button type="button" id="resume-fill-btn" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
-            <button type="button" id="resume-copy-btn" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
-            <button type="button" id="resume-pdf-btn" data-testid="resume-pdf-btn" class="btn solid small">{DL}<span>Download PDF</span></button>
+            <button type="button" id="resume-fill-btn" data-needs-login="" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
+            <button type="button" id="resume-copy-btn" data-needs-login="" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
+            <button type="button" id="resume-pdf-btn" data-needs-login="" data-testid="resume-pdf-btn" class="btn solid small">{DL}<span>Download PDF</span></button>
           </div>
         </div>
         <p id="resume-editor-status" data-testid="resume-editor-status" class="edstatus" role="status" aria-live="polite"></p>
@@ -108,7 +109,7 @@ html = f'''<!DOCTYPE html>
         </div>
       </div>
       <div class="wrap edgrid">
-        <form id="resume-form" data-testid="resume-form" class="edform" novalidate aria-label="Resume details"></form>
+        <form id="resume-form" data-testid="resume-form" class="edform" novalidate data-needs-login="" aria-label="Resume details"></form>
         <div class="edside">
           <div id="resume-preview-box" data-testid="resume-preview-box" class="previewbox" aria-label="Preview">
             <p id="resume-pages-text" data-testid="resume-pages-text" class="pagesline"></p>
@@ -140,7 +141,7 @@ html = f'''<!DOCTYPE html>
 
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
-      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">Gopi Reddy</span> · Resume builder</p>
+      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Resume builder</p>
       <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
         <li><a href="../index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
         <li><a href="../courses/" id="footer-courses-link" data-testid="footer-courses-link">Courses</a></li>

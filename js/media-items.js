@@ -13,5 +13,5 @@
      width, height, duration (seconds), size (bytes): optional, shown in the viewer
    ============================================================ */
 window.SITE_MEDIA = [
-  { type: 'image', title: 'Gopi Reddy', src: 'img/gopi-portrait.jpg', width: 698, height: 554, size: 55807 },
+  { type: 'image', title: 'Sample profile picture', src: 'img/sample-portrait.svg', width: 698, height: 554, size: 891 },
 ];

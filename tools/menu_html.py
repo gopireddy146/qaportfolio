@@ -25,7 +25,7 @@ def header(p='', on_home=True, active=''):
         groups += f'<p class="mgroup" id="menu-group-{label.lower()}-text">{label}</p><ul class="mlist" aria-labelledby="menu-group-{label.lower()}-text">{lis}</ul>'
     cur = lambda k: ' aria-current="page"' if active == k else ''
     groups += (f'<ul class="mlist medit">'
-               f'<li class="guest-only"><a href="{href("login/")}" id="nav-login-link" data-testid="nav-login-link" data-view="login"{cur("login")}>{KEY}Log in</a></li>'
+               f'<li class="guest-only"><a href="{href("login/")}" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link{cur("login")}>{KEY}Log in</a></li>'
                f'<li class="owner-only"><a href="{href("#edit")}" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"{cur("edit")}>{PEN}Edit portfolio</a></li>'
                f'<li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout>{OUT}Log out</button></li>'
                '</ul>')
@@ -33,10 +33,12 @@ def header(p='', on_home=True, active=''):
     <nav id="main-nav" data-testid="main-nav" class="nav wrap" aria-label="Main">
       <a href="{href('#home')}" id="nav-logo-link" data-testid="nav-logo-link" class="logo" aria-label="Home">
         {LOGO}
-        <span id="nav-logo-text" data-testid="nav-logo-text">Gopi Reddy</span>
+        <span id="nav-logo-text" data-testid="nav-logo-text">QA Portfolio</span>
       </a>
       <div class="navright">
         <a href="{href('#contact')}" id="nav-contact-btn" data-testid="nav-contact-btn" class="btn solid navcta">Contact me</a>
+        <a href="{p}login/" id="nav-login-btn" data-testid="nav-login-btn" class="btn small navlogin guest-only" data-login-link>{KEY}<span>Log in</span></a>
+        <button type="button" id="nav-logout-btn-head" data-testid="nav-logout-btn-head" class="btn small navlogin owner-only" data-logout>{OUT}<span>Log out</span></button>
         <button type="button" id="nav-menu-toggle-btn" data-testid="nav-menu-toggle-btn" class="menubtn"
                 aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu-dialog">
           <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="mlabel">Menu</span>

@@ -39,8 +39,6 @@ from pygments.formatters import HtmlFormatter
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / 'content'
-EMAIL = 'gopireddy1426@gmail.com'
-GITHUB = 'https://github.com/gopireddy146'
 
 
 def esc(s):
@@ -77,14 +75,14 @@ def render_md(text):
     return body, md.toc_tokens
 
 
-def page(*, title, desc, body, depth, active, search):
+def page(*, title, desc, body, depth, active, search, gate=False):
     p = '../' * depth
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{esc(title)} · Gopi Reddy</title>
+  <title>{esc(title)} · QA Portfolio</title>
   <meta name="claude:search" content="{esc(search)}">
   <meta name="description" content="{esc(desc)}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,6 +91,7 @@ def page(*, title, desc, body, depth, active, search):
   <link rel="stylesheet" href="{p}css/style.css">
   <link rel="stylesheet" href="{p}css/learn.css">
   <link rel="stylesheet" href="{p}css/code.css">
+  <script src="{p}js/auth.js"{' data-gate' if gate else ''}></script>
 </head>
 <body id="page-body" data-testid="page-body" data-section="{active}">
   <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
@@ -102,11 +101,11 @@ def page(*, title, desc, body, depth, active, search):
   </main>
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
-      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">Gopi Reddy</span> · Automation test engineer</p>
+      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span></p>
       <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
         <li><a href="{p}courses/" id="footer-courses-link" data-testid="footer-courses-link">Courses</a></li>
         <li><a href="{p}notes/" id="footer-notes-link" data-testid="footer-notes-link">Notes</a></li>
-        <li><a href="{GITHUB}" id="footer-github-link" data-testid="footer-github-link" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="{p}index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
       </ul>
     </div>
   </footer>
@@ -426,7 +425,7 @@ def write_lessons(t, mods, kind, label, planned=False):
   </article>
 </div>'''
         write(f'{kind}/{t["slug"]}/{m["slug"]}.html',
-              page(title=f'{m["title"]} · {t["title"]}', desc=m.get('summary', ''), body=body, depth=2, active=kind,
+              page(title=f'{m["title"]} · {t["title"]}', desc=m.get('summary', ''), body=body, depth=2, active=kind, gate=True,
                    search=f'Module {m["n"]} of the free {t["title"]} course: {m["title"]}. {m.get("summary", "")}'))
 
 
@@ -514,7 +513,7 @@ def build_notes():
   <p class="paynote" id="note-pay-note" data-testid="note-pay-note">Payments are handled by Instamojo (UPI, cards, net banking). After paying, the link or PDF is sent to your email.</p>
 </dialog>'''
         write(f'notes/{n["slug"]}.html',
-              page(title=f'{n["title"]} notes', desc=n['summary'], body=body, depth=1, active='notes',
+              page(title=f'{n["title"]} notes', desc=n['summary'], body=body, depth=1, active='notes', gate=True,
                    search=f'Paid study notes: {n["title"]} ({n["subject"]}). The index is free; the full PDF unlocks for ₹{n["read_price"]} to read or ₹{n["download_price"]} to read and download.'))
 
     subjects = []

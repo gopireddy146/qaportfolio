@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resume builder · Gopi Reddy</title>
+  <title>Resume builder · QA Portfolio</title>
   <meta name="description" content="Free ATS-friendly resume builder for software testers: fresher and experienced templates, a resume check, job-description keyword match and PDF download.">
   <meta name="claude:search" content="Resume builder for software testing jobs: pick a beginner or experienced template, edit every section, see a live A4 preview, check the resume against recruiter and ATS rules, match it to a job description and download a PDF.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/resume.css">
+  <script src="../js/auth.js"></script>
 </head>
 <body id="page-body" data-testid="page-body" data-screen="list" data-pane="edit">
   <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
@@ -18,10 +19,12 @@
     <nav id="main-nav" data-testid="main-nav" class="nav wrap" aria-label="Main">
       <a href="../index.html#home" id="nav-logo-link" data-testid="nav-logo-link" class="logo" aria-label="Home">
         <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e8251a"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span id="nav-logo-text" data-testid="nav-logo-text">Gopi Reddy</span>
+        <span id="nav-logo-text" data-testid="nav-logo-text">QA Portfolio</span>
       </a>
       <div class="navright">
         <a href="../index.html#contact" id="nav-contact-btn" data-testid="nav-contact-btn" class="btn solid navcta">Contact me</a>
+        <a href="../login/" id="nav-login-btn" data-testid="nav-login-btn" class="btn small navlogin guest-only" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log in</span></a>
+        <button type="button" id="nav-logout-btn-head" data-testid="nav-logout-btn-head" class="btn small navlogin owner-only" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log out</span></button>
         <button type="button" id="nav-menu-toggle-btn" data-testid="nav-menu-toggle-btn" class="menubtn"
                 aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu-dialog">
           <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="mlabel">Menu</span>
@@ -34,7 +37,7 @@
       <p id="site-menu-title" data-testid="site-menu-title" class="drawertitle">Menu</p>
       <button type="button" id="site-menu-close-btn" data-testid="site-menu-close-btn" class="x" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
-    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume" aria-current="page">Resume builder</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li class="owner-only"><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
+    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume" aria-current="page">Resume builder</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li class="owner-only"><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
   </dialog>
   <main id="main-content" data-testid="main-content">
 
@@ -47,7 +50,7 @@
             <h1 id="resume-title" data-testid="resume-title">Resume builder</h1>
             <p class="lead">Make an ATS-friendly resume for testing jobs: pick a template for freshers or experienced testers, fill in your details, check it against what recruiters look for, and download a PDF.</p>
           </div>
-          <a href="#new" id="resume-new-link" data-testid="resume-new-link" class="btn solid"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Create a resume</span></a>
+          <a href="#new" id="resume-new-link" data-testid="resume-new-link" class="btn solid" data-needs-login=""><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Create a resume</span></a>
         </div>
         <h2 id="resume-list-title" data-testid="resume-list-title" class="listtitle">My resumes</h2>
         <ul id="resume-list" data-testid="resume-list" class="rlist"></ul>
@@ -105,9 +108,9 @@
             <select id="resume-template-select" data-testid="resume-template-select" name="resumeTemplate"></select>
           </div>
           <div class="edbtns">
-            <button type="button" id="resume-fill-btn" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
-            <button type="button" id="resume-copy-btn" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
-            <button type="button" id="resume-pdf-btn" data-testid="resume-pdf-btn" class="btn solid small"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download PDF</span></button>
+            <button type="button" id="resume-fill-btn" data-needs-login="" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
+            <button type="button" id="resume-copy-btn" data-needs-login="" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
+            <button type="button" id="resume-pdf-btn" data-needs-login="" data-testid="resume-pdf-btn" class="btn solid small"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download PDF</span></button>
           </div>
         </div>
         <p id="resume-editor-status" data-testid="resume-editor-status" class="edstatus" role="status" aria-live="polite"></p>
@@ -118,7 +121,7 @@
         </div>
       </div>
       <div class="wrap edgrid">
-        <form id="resume-form" data-testid="resume-form" class="edform" novalidate aria-label="Resume details"></form>
+        <form id="resume-form" data-testid="resume-form" class="edform" novalidate data-needs-login="" aria-label="Resume details"></form>
         <div class="edside">
           <div id="resume-preview-box" data-testid="resume-preview-box" class="previewbox" aria-label="Preview">
             <p id="resume-pages-text" data-testid="resume-pages-text" class="pagesline"></p>
@@ -150,7 +153,7 @@
 
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
-      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">Gopi Reddy</span> · Resume builder</p>
+      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Resume builder</p>
       <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
         <li><a href="../index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
         <li><a href="../courses/" id="footer-courses-link" data-testid="footer-courses-link">Courses</a></li>
