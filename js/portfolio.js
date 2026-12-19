@@ -393,13 +393,12 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'main-content') return view || 'home';
     if (h.startsWith('media-')) return 'media';
-    if (h === 'owner') {  // the owner's own link: turns on Edit portfolio on this device
-      try { localStorage.setItem('portfolio-owner-v1', '1'); } catch {}
-      document.documentElement.dataset.owner = 'on';
-      history.replaceState(null, '', '#edit');
-      return 'edit';
+    if (h === 'owner' || (h === 'edit' && !isOwner())) {  // editing needs the owner's login
+      history.replaceState(null, '', '#home');
+      location.assign('login/');
+      return 'home';
     }
-    if (h === 'edit') return isOwner() ? 'edit' : 'home';
+    if (h === 'edit') return 'edit';
     return VIEWS.includes(h) ? h : 'home';
   };
   const setTitle = () => {
@@ -729,13 +728,15 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
   const stamp = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 
   // GitHub settings
-  const defaultRepo = () => {
+  // On github.io the address names the repository, so the testing site publishes to the
+  // testing repository and the live site to the live one, even though they share storage.
+  const repoFromAddress = () => {
     const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
     const first = location.pathname.split('/').filter(Boolean)[0];
-    return m && first ? `${m[1]}/${first}` : 'gopireddy146/qaportfolio';
+    return m && first && first !== 'index.html' ? `${m[1]}/${first}` : '';
   };
   const gh = store.get(GH_KEY, {}) || {};
-  byId('github-repo-input').value = gh.repo || defaultRepo();
+  byId('github-repo-input').value = repoFromAddress() || gh.repo || 'gopireddy146/qaportfolio';
   byId('github-branch-input').value = gh.branch || 'main';
   let sessionToken = '';
   try { sessionToken = sessionStorage.getItem(TOKEN_SESSION_KEY) || ''; } catch { /* none */ }
@@ -866,12 +867,6 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
   /* ---------- Start ---------- */
   document.body.dataset.edit = isOwner() && store.get(EDIT_KEY) ? 'on' : 'off';
   editCheck.checked = editing();
-  byId('owner-off-btn')?.addEventListener('click', () => {
-    setEditing(false);
-    try { localStorage.removeItem('portfolio-owner-v1'); } catch {}
-    delete document.documentElement.dataset.owner;
-    location.hash = '#home';
-  });
   renderAll();
   showView(viewFromHash(), false);
 }

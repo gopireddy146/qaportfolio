@@ -3,18 +3,47 @@
    Also puts the current name into the header and footer, so a
    renamed portfolio shows the new name everywhere.
    ============================================================ */
-/* Edit portfolio shows only on the owner's devices: open the site once with #owner
-   at the end of the address. Visitors never see it. (Publishing still needs the
-   owner's GitHub token, so this only keeps the menu tidy for visitors.) */
-{
-  const OWNER = 'portfolio-owner-v1';
-  let owner = false;
-  try {
-    if (location.hash === '#owner') localStorage.setItem(OWNER, '1');
-    owner = localStorage.getItem(OWNER) === '1';
-  } catch {}
-  if (owner) document.documentElement.dataset.owner = 'on';
-}
+/* The owner's login (see login/ and js/login.js). Visitors read everything without
+   logging in; after the owner logs in on a device, the menu there shows Edit portfolio
+   and Log out instead of Log in. Publishing still needs the owner's GitHub token: the
+   login keeps editing out of visitors' way, the token is what protects the live site.
+   On github.io the testing and live sites share one browser storage, so the key
+   carries the repository name and each site has its own login. */
+window.portfolioAuth = (() => {
+  const gh = /\.github\.io$/i.test(location.hostname);
+  const KEY = 'portfolio-login-v1' + (gh ? ':' + (location.pathname.split('/').filter(Boolean)[0] || '') : '');
+  const DAYS = 30;
+  const read = store => { try { return JSON.parse(window[store].getItem(KEY) || 'null'); } catch { return null; } };
+  const loggedIn = () => {
+    if (read('sessionStorage')) return true;  // until the browser is closed
+    const kept = read('localStorage');        // "Keep me logged in": 30 days
+    return !!(kept && typeof kept.t === 'number' && Date.now() - kept.t < DAYS * 864e5);
+  };
+  const clear = () => {
+    for (const store of ['localStorage', 'sessionStorage']) { try { window[store].removeItem(KEY); } catch {} }
+    try { localStorage.removeItem('portfolio-edit-mode'); } catch {}
+  };
+  const logIn = keep => {
+    clear();
+    try { window[keep ? 'localStorage' : 'sessionStorage'].setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {}
+    document.documentElement.dataset.owner = 'on';
+  };
+  const home = () => document.getElementById('nav-logo-link')?.getAttribute('href') || 'index.html';
+  const logOut = () => {
+    clear();
+    delete document.documentElement.dataset.owner;
+    const h = home();
+    if (h.startsWith('#')) { history.replaceState(null, '', h); location.reload(); }
+    else location.href = h;
+  };
+  try { localStorage.removeItem('portfolio-owner-v1'); } catch {}  // the old #owner switch no longer works
+  if (loggedIn()) document.documentElement.dataset.owner = 'on';
+  else clear();
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('[data-logout]')) { e.preventDefault(); logOut(); }
+  });
+  return { loggedIn, logIn, logOut };
+})();
 {
   const btn = document.getElementById('nav-menu-toggle-btn');
   const drawer = document.getElementById('site-menu-dialog');

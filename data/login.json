@@ -1,0 +1,8 @@
+{
+  "v": 1,
+  "kdf": "PBKDF2-SHA-256",
+  "iterations": 310000,
+  "salt": "MUE7tvw7XcK/SoUzJZiSXQ==",
+  "user": "29bda0cf9c6cb52576494434ed969efc918ebb5a4bb9fe32ef76b9123a2451d8",
+  "pass": "d8bb800429d5321b6135153e5563762924e6da502102f1985d150f2aa46b3c03"
+}

@@ -16,24 +16,25 @@ The site is also built as a **practice target for test automation**: every eleme
 1. [What's on the site](#whats-on-the-site)
 2. [Home page and menu](#home-page-and-menu)
 3. [Editing your portfolio](#editing-your-portfolio)
-4. [Resume builder](#resume-builder)
-5. [Tech stack](#tech-stack)
-6. [Project structure](#project-structure)
-7. [Run it locally](#run-it-locally)
-8. [Deploy to GitHub Pages](#deploy-to-github-pages)
-9. [Testing site and live site](#testing-site-and-live-site)
-10. [Courses, Languages and Notes](#courses-languages-and-notes)
-11. [Selling the notes with Instamojo](#selling-the-notes-with-instamojo)
-12. [Drafts](#drafts)
-13. [Links: Find me online](#links-find-me-online)
-14. [Media: photos and videos](#media-photos-and-videos)
-15. [Contact form: how messages reach me](#contact-form-how-messages-reach-me)
-16. [Form rules (validation)](#form-rules-validation)
-17. [Testing guide: locators and sample tests](#testing-guide-locators-and-sample-tests)
-18. [Test scenarios to practise](#test-scenarios-to-practise)
-19. [Customising the content](#customising-the-content)
-20. [Accessibility and browser support](#accessibility-and-browser-support)
-21. [Author](#author)
+4. [Log in](#log-in)
+5. [Resume builder](#resume-builder)
+6. [Tech stack](#tech-stack)
+7. [Project structure](#project-structure)
+8. [Run it locally](#run-it-locally)
+9. [Deploy to GitHub Pages](#deploy-to-github-pages)
+10. [Testing site and live site](#testing-site-and-live-site)
+11. [Courses, Languages and Notes](#courses-languages-and-notes)
+12. [Selling the notes with Instamojo](#selling-the-notes-with-instamojo)
+13. [Drafts](#drafts)
+14. [Links: Find me online](#links-find-me-online)
+15. [Media: photos and videos](#media-photos-and-videos)
+16. [Contact form: how messages reach me](#contact-form-how-messages-reach-me)
+17. [Form rules (validation)](#form-rules-validation)
+18. [Testing guide: locators and sample tests](#testing-guide-locators-and-sample-tests)
+19. [Test scenarios to practise](#test-scenarios-to-practise)
+20. [Customising the content](#customising-the-content)
+21. [Accessibility and browser support](#accessibility-and-browser-support)
+22. [Author](#author)
 
 ---
 
@@ -79,7 +80,7 @@ Each item opens one page at a time; the address shows it (`#about`, `#skills` �
 
 ## Editing your portfolio
 
-**Only you see Edit portfolio.** It appears in the menu on a phone or computer after you open the site once with `#owner` at the end of the address, for example https://gopireddy146.github.io/qaportfolio/#owner. Visitors never see it, and typing `#edit` takes them to the home page. On the Edit page, **Hide Edit portfolio on this device** removes it again. This only keeps the menu tidy: nothing reaches the live site without your GitHub token.
+**Only you see Edit portfolio, after you log in.** Open **Menu → Log in** (or go to `login/`), enter your username and password, and you land on Edit portfolio. Visitors don't need to log in: every page is open to read. On a device where you've logged in, the menu shows **Edit portfolio** and **Log out** instead of **Log in**. Typing `#edit` without logging in opens the Log in page. Details: [Log in](#log-in).
 
 Open **Menu → Edit portfolio**.
 
@@ -113,6 +114,46 @@ The **Publish** box says whether you have unpublished changes.
 Visitors never see your unpublished changes. Anyone can open Edit portfolio, but their changes stay in their own browser: only someone with a token for the repository can publish.
 
 You can also edit `js/profile-data.js` directly on GitHub; the site reads it on every visit.
+
+---
+
+## Log in
+
+Only the owner logs in. Logging in shows **Edit portfolio** and **Log out** on that phone or computer; visitors read every page without logging in.
+
+| What you type | What the page says |
+|---|---|
+| Nothing | *Enter your username and password.* (each empty box is marked) |
+| Wrong username, right password | *The username is wrong.* Username box: *Please enter a valid username.* |
+| Right username, wrong password | *The password is wrong.* Password box: *Please enter the correct password.* |
+| Both wrong | *The username and password are both wrong.* Both boxes marked. |
+| Both right | Opens Edit portfolio. |
+
+- **Username:** your email. Spaces around it and capital letters don't matter. The password must match exactly.
+- **Keep me logged in on this device for 30 days:** ticked, the login stays for 30 days; not ticked, it ends when the browser is closed.
+- **Log out:** in the Menu, on the Edit portfolio page, or on the Log in page.
+- **Testing and live sites have separate logins,** even in the same browser.
+
+**How the check works.** The username and password are never stored in the site or the repository. `data/login.json` holds only PBKDF2-SHA-256 values made from them with a random salt; the Log in page makes the same values from what you type and compares them. The site is public, so anyone can download that file and try to guess the password offline: **use a password you use nowhere else**.
+
+**What the login protects.** It decides who sees the editing tools. It does not stop anyone from changing your site: nothing reaches GitHub without your GitHub token, and only you have it. Never share the token.
+
+### Change the username or password
+
+On the Log in page, choose **Forgot the password, or want to change it?** (logged in, it's also on Edit portfolio). Enter the new username, the new password twice and your GitHub token, then **Save the new login**. It writes a new `data/login.json` to the repository of the site you're on, so the testing site and the live site are changed separately. The new login works about a minute later, after GitHub updates the site. This works even if you've forgotten the password, because the token is the proof that it's you.
+
+From a terminal instead: `python tools/make_login.py` asks for the username and password and writes `data/login.json`.
+
+### Locators
+
+| Element | `data-testid` |
+|---|---|
+| Menu: Log in / Edit portfolio / Log out | `nav-login-link`, `nav-edit-link`, `nav-logout-btn` |
+| Form, username, password, Show | `login-form`, `login-username-input`, `login-password-input`, `login-password-show-btn` |
+| Messages | `login-alert`, `login-username-error`, `login-password-error` |
+| Keep me logged in, Log in button | `login-keep-checkbox`, `login-submit-btn` |
+| Logged-in screen | `login-done-screen`, `login-edit-link`, `login-logout-btn` |
+| Change panel | `change-form`, `change-username-input`, `change-password-input`, `change-confirm-input`, `change-token-input`, `change-submit-btn`, `change-alert` |
 
 ---
 
@@ -172,6 +213,8 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 qaportfolio/
 ├── index.html                 The portfolio: the brief home page and every menu page (views)
 ├── resume/index.html          The resume builder
+├── login/index.html           Log in, and the panel to change the login
+├── data/login.json            The login check values (never the username or password)
 ├── drafts/
 │   ├── index.html             Drafts: the folder browser
 │   ├── notes/, notes.zip      The draft notes, same folders and names (made by tools/drafts_build.py)
@@ -190,17 +233,21 @@ qaportfolio/
 │   ├── menu_html.py           The header and Menu used by every page
 │   ├── resume_page.py         Writes resume/index.html
 │   ├── drafts_page.py         Writes drafts/index.html
+│   ├── login_page.py          Writes login/index.html
+│   ├── make_login.py          Writes data/login.json from a username and password
 │   └── drafts_build.py        Copies a notes folder into drafts/
 ├── css/
 │   ├── style.css              Portfolio styles, light/dark theme, responsive layout
 │   ├── learn.css              Courses, lessons and notes styles
 │   ├── resume.css             Resume builder and the printed resume
 │   ├── drafts.css             Drafts
+│   ├── login.css              Log in
 │   └── code.css               Code colours                                         (generated)
 ├── js/
 │   ├── profile-data.js        Your portfolio content: name, role, photo, skills, experience, projects …
 │   ├── portfolio.js           Home page, menu pages, editing and publishing
-│   ├── menu.js                The Menu panel (every page)
+│   ├── menu.js                The Menu panel and the login state (every page)
+│   ├── login.js               Log in: the check, the messages, changing the login
 │   ├── main.js                Links section, contact form, back-to-top
 │   ├── contact-settings.js    Contact form delivery: Web3Forms access key
 │   ├── resume-templates.js    Resume templates, sample content, testing keywords
