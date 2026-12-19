@@ -157,13 +157,37 @@ No site header or menu: the **QA Portfolio** name on top, an animated 3D charact
 - **Log out:** beside Menu, in the Menu, or on the Log in page.
 - **Testing and live sites have separate logins,** even in the same browser.
 
-**Sign up** asks for full name, email, username, confirm username, password and confirm password, and checks each one (username: 3 to 20 letters, numbers, dots or underscores, starting with a letter; password: at least 8 characters with a letter and a number). **Forgot username?** and **Forgot password?** open pop-ups: enter the email (or username), get a link by email, and the link opens a pop-up to set a new username or a new password.
+**Sign up** asks for full name, email, username, confirm username, password and confirm password, and checks each one (username: 3 to 20 letters, numbers, dots or underscores, starting with a letter; password: at least 8 characters with a letter and a number). A taken username or an email already in use is marked on its box.
 
-**Accounts for everyone (sign-up, the forgot links, each person's own portfolio) need the accounts service, which isn't connected yet.** Until it is, those forms check the fields and say plainly that nothing was created or sent. The plan: Firebase Authentication (email and password, free) and a Firestore database for each person's portfolio, so every user edits only their own portfolio and their contact form sends to their own email. Mobile number login with an SMS code comes later; SMS needs a billing card on the Firebase account.
+**Log in** takes the username or the email. An unknown username or email marks the username box (*The username is wrong: no account uses it.*); a wrong password marks the password box (*The password is wrong.*).
 
-**Today only the site owner can log in.** `data/login.json` holds PBKDF2-SHA-256 values made from the owner's username and password, never the words; the page makes the same values from what is typed and compares them. The site is public, so use a password you use nowhere else. **Site owner? Change the login with your GitHub token** (at the bottom of the Log in page) writes a new `data/login.json`; it works even if you forgot the password, because the token proves it's you. From a terminal: `python tools/make_login.py`.
+**Forgot password?** emails a link. The link opens the Log in page with a pop-up to type the new password twice. **Forgot username?** asks for the email and password of the account, then a new username (typed twice); the portfolio link changes to the new username.
 
-**What the login protects.** It decides who sees the editing tools and the locked pages. It is not a lock on the files: GitHub Pages serves every file to anyone who knows its address. Nothing reaches GitHub without your GitHub token, and only you have it. Never share the token.
+### Accounts and each person's portfolio (Firebase)
+
+Accounts are **Firebase Authentication** (email and password, free) and a **Cloud Firestore** database, project `qaportfolio-ef957`, on the free Spark plan. `js/accounts.js` holds the web config (it only names the project, so it is public on purpose) and everything the pages ask of Firebase. `lib/firebase.js` is the Firebase SDK bundled into one file (rebuild: `esbuild tools/firebase-entry.js --bundle --format=esm --minify`).
+
+| In Firestore | Holds | Who can read / write |
+|---|---|---|
+| `usernames/{username}` | `uid`, `email` | anyone can look one up (to log in with it); you can claim a free one and give up your own |
+| `emails/{email}` | `uid` | anyone can look one up (to tell "no account" from "wrong password") |
+| `users/{uid}` | name, username, email | only that person |
+| `portfolios/{uid}` | `profile`, `username`, `updatedAt` | anyone can read (the share link); only that person can write |
+
+The rules are in `firestore.rules`. **They must be pasted into Firebase console → Firestore → Rules → Publish** (until then sign-up says the database isn't ready).
+
+**Which portfolio the home page shows:**
+- **Visitors:** the sample portfolio (`js/profile-data.js`), read-only.
+- **`?u=username`** (a person's share link): that person's saved portfolio, read-only. Its contact form works without logging in and sends to the email in their details (FormSubmit asks that person to confirm their email the first time).
+- **Logged in:** your own portfolio. A new account starts from the sample with your name and email. Edits show at once and are kept in this browser; **Save to my account** saves them, and everyone with your link sees them. Edit portfolio shows **Your portfolio link** with Copy and Open.
+
+Media and links added with **Add media** / **Add link** are still kept only in the browser that added them.
+
+**Mobile number login** (SMS code) comes later: SMS needs a billing card on the Firebase account.
+
+**What the login protects.** It decides who sees the editing tools and the locked pages, and the Firestore rules decide who can change which portfolio. It is not a lock on the site's files: GitHub Pages serves every file to anyone who knows its address.
+
+**Tests** use the Firebase sign-in emulator (`firebase emulators:start --only auth --project qaportfolio-ef957`) and a stand-in database with the same rules, so they never touch the real project.
 
 ### Locators
 
@@ -174,10 +198,11 @@ No site header or menu: the **QA Portfolio** name on top, an animated 3D charact
 | Tabs | `auth-login-tab`, `auth-signup-tab`, `auth-login-panel`, `auth-signup-panel` |
 | Log in | `login-form`, `login-username-input`, `login-password-input`, `login-password-show-btn`, `login-keep-checkbox`, `login-submit-btn`, `login-alert`, `login-username-error`, `login-password-error` |
 | Sign up | `signup-form`, `signup-name-input`, `signup-email-input`, `signup-username-input`, `signup-confirm-username-input`, `signup-password-input`, `signup-confirm-password-input`, `signup-submit-btn`, `signup-alert` (each input has a matching `-error`) |
-| Forgot pop-ups | `login-forgot-username-btn`, `login-forgot-password-btn`, `forgot-username-dialog`, `forgot-password-dialog`, `forgot-password-email-input`, `forgot-password-send-btn`, `forgot-password-alert` |
+| Forgot pop-ups | `login-forgot-username-btn`, `login-forgot-password-btn`, `forgot-username-dialog`, `forgot-username-email-input`, `forgot-username-password-input`, `forgot-username-new-input`, `forgot-username-confirm-input`, `forgot-password-dialog`, `forgot-password-email-input`, `forgot-password-send-btn`, `forgot-password-new-input`, `forgot-password-confirm-input`, `forgot-password-save-btn` (each pop-up has an `-alert`) |
 | Character | `login-character` (`data-mode`, `data-eyes`), `login-character-canvas`, `login-character-caption` |
 | Logged-in screen | `login-done-screen`, `login-edit-link`, `login-logout-btn` |
-| Owner's change panel | `change-form`, `change-username-input`, `change-password-input`, `change-confirm-input`, `change-token-input`, `change-submit-btn`, `change-alert` |
+| Your portfolio link (Edit portfolio) | `my-link-card`, `my-link-input`, `my-link-copy-btn`, `my-link-open-link`, `my-link-status` |
+| Shared-link notice | `portfolio-notice` |
 
 ---
 
@@ -239,7 +264,8 @@ qaportfolio/
 ├── resume/index.html          The resume builder
 ├── login/index.html           Log in and Sign up, with the 3D character
 ├── login/lib/                 Three.js, used by the character (MIT licence)
-├── data/login.json            The login check values (never the username or password)
+├── lib/firebase.js            The Firebase SDK (sign-in and database), bundled into one file
+├── firestore.rules            Who can read and write what in the accounts database
 ├── drafts/
 │   ├── index.html             Drafts: the folder browser
 │   ├── notes/, notes.zip      The draft notes, same folders and names (made by tools/drafts_build.py)
@@ -259,7 +285,7 @@ qaportfolio/
 │   ├── resume_page.py         Writes resume/index.html
 │   ├── drafts_page.py         Writes drafts/index.html
 │   ├── login_page.py          Writes login/index.html
-│   ├── make_login.py          Writes data/login.json from a username and password
+│   ├── firebase-entry.js      What lib/firebase.js is bundled from
 │   └── drafts_build.py        Copies a notes folder into drafts/
 ├── css/
 │   ├── style.css              Portfolio styles, light/dark theme, responsive layout
@@ -270,10 +296,11 @@ qaportfolio/
 │   └── code.css               Code colours                                         (generated)
 ├── js/
 │   ├── profile-data.js        Your portfolio content: name, role, photo, skills, experience, projects …
-│   ├── portfolio.js           Home page, menu pages, editing and publishing
+│   ├── portfolio.js           Home page, menu pages, editing; shows the sample, a shared portfolio or your own
 │   ├── auth.js                The login state and what needs a login (in every page's <head>)
 │   ├── menu.js                The Menu panel (every page)
-│   ├── login.js               Log in, Sign up, Forgot pop-ups, the owner's change panel
+│   ├── accounts.js            Accounts: sign up, log in, forgot password/username, each person's portfolio (Firebase)
+│   ├── login.js               Log in, Sign up and the Forgot pop-ups
 │   ├── login-character.js     The 3D character on the Log in page
 │   ├── main.js                Links section, contact form, back-to-top
 │   ├── contact-settings.js    Contact form delivery: Web3Forms access key

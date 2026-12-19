@@ -1,33 +1,30 @@
 /* ============================================================
-   Log in and Sign up.
+   Log in and Sign up (accounts in Firebase: js/accounts.js).
 
-   Log in: data/login.json holds PBKDF2-SHA-256 values made from the owner's
-   username and password (never the words). What is typed is turned into the same
-   values and compared, so each wrong field gets its own message.
-
-   Sign up, Forgot username and Forgot password check every field here. Making
-   the account and sending the email link need the accounts service
-   (window.QAAccounts, added with Firebase). Until it is connected the forms say so
-   and nothing is sent.
-
-   Change (site owner): writes a new data/login.json with the GitHub token.
+   Log in takes a username or an email and the password. Each wrong field
+   gets its own message: an unknown username or email marks the username box,
+   a wrong password marks the password box.
+   Sign up checks every field here first, then makes the account.
+   Forgot password emails a link; the link opens this page with a pop-up to
+   set a new password. Forgot username asks for the email and password, then
+   a new username.
    ============================================================ */
 (() => {
   const $ = id => document.getElementById(id);
   const auth = window.portfolioAuth;
-  const accounts = () => window.QAAccounts || null;
-  const CHECK_URL = '../data/login.json';
   const params = new URLSearchParams(location.search);
-  const afterLogin = () => {
-    const n = auth.safeNext(params.get('next') || '');
-    return n || '../index.html#edit';
-  };
-  const enc = new TextEncoder();
-  const NOT_READY = 'Accounts aren’t switched on yet, so ';
+  const afterLogin = () => auth.safeNext(params.get('next') || '') || '../index.html#edit';
+  const OFFLINE = 'Couldn’t reach the accounts service. Check your internet connection and try again.';
+  // js/accounts.js is a module that loads after this script: wait for it (up to 10 seconds)
+  const service = () => new Promise(resolve => {
+    if (window.QAAccounts) return resolve(window.QAAccounts);
+    let n = 0;
+    const t = setInterval(() => { if (window.QAAccounts || ++n > 100) { clearInterval(t); resolve(window.QAAccounts || null); } }, 100);
+  });
 
   /* ---------- Screens and tabs ---------- */
-  const screens = { login: $('login-screen'), done: $('login-done-screen'), change: $('change-screen') };
-  const pageTitle = { login: 'Log in', signup: 'Sign up', done: 'You’re logged in', change: 'Change the owner’s login' };
+  const screens = { login: $('login-screen'), done: $('login-done-screen') };
+  const pageTitle = { login: 'Log in', signup: 'Sign up', done: 'You’re logged in' };
   const tabs = { login: $('auth-login-tab'), signup: $('auth-signup-tab') };
   const panels = { login: $('auth-login-panel'), signup: $('auth-signup-panel') };
   let tab = 'login';
@@ -47,12 +44,15 @@
   };
   const show = (name, focus) => {
     for (const [k, n] of Object.entries(screens)) n.hidden = k !== name;
-    $('login-owner-row').hidden = name !== 'login';
     if (name === 'login') selectTab(location.hash === '#signup' ? 'signup' : tab, { remember: false });
-    else setTitle(name);
-    if (focus && name !== 'login') $({ done: 'login-done-title', change: 'change-title' }[name]).focus();
+    else {
+      setTitle(name);
+      const me = auth.account();
+      if (me?.username) $('login-done-text').textContent = `You’re logged in as ${me.username}. On this device you can edit your portfolio, open the notes and start the courses.`;
+      if (focus) $('login-done-title').focus();
+    }
   };
-  const route = focus => show(location.hash === '#change' ? 'change' : auth.loggedIn() ? 'done' : 'login', focus);
+  const route = focus => show(auth.loggedIn() ? 'done' : 'login', focus);
   window.addEventListener('hashchange', () => route(true));
   Object.entries(tabs).forEach(([name, btn]) => {
     btn.addEventListener('click', () => selectTab(name));
@@ -64,11 +64,6 @@
   });
   $('login-to-signup-btn').addEventListener('click', () => selectTab('signup', { focus: 'heading' }));
   $('signup-to-login-btn').addEventListener('click', () => selectTab('login', { focus: 'heading' }));
-  $('change-back-link').addEventListener('click', e => {
-    e.preventDefault();
-    history.pushState(null, '', location.pathname + location.search);
-    route(true);
-  });
 
   /* ---------- Show / hide password ---------- */
   document.querySelectorAll('.pwshow').forEach(btn => btn.addEventListener('click', () => {
@@ -103,7 +98,7 @@
     return bad;
   };
 
-  /* ---------- Field rules (shared by Sign up and the Forgot pop-ups) ---------- */
+  /* ---------- Field rules ---------- */
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const USERNAME = /^[A-Za-z][A-Za-z0-9._]{2,19}$/;
   const rules = {
@@ -116,25 +111,6 @@
       : !/[A-Za-z]/.test(v) || !/\d/.test(v) ? 'Use at least one letter and one number.' : '',
     samePassword: (v, first) => !v ? 'Type the password again.' : v !== first ? 'The passwords don’t match.' : '',
     userOrEmail: v => !v ? 'Enter your username or email.' : v.includes('@') ? rules.email(v) : rules.username(v),
-  };
-
-  /* ---------- The owner's check ---------- */
-  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const toHex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  const derive = async (kind, text, salt, iterations) => {
-    const key = await crypto.subtle.importKey('raw', enc.encode(`${kind}:${text}`), 'PBKDF2', false, ['deriveBits']);
-    return toHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
-  };
-  const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.length === b.length &&
-    [...a].reduce((d, c, i) => d | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
-  const noCrypto = () => !(window.crypto && crypto.subtle);
-  const NO_CRYPTO = 'This browser can’t check the login on this address. Open the site’s https:// address and try again.';
-  const loadCheck = async () => {
-    const res = await fetch(CHECK_URL, { cache: 'no-store' });
-    if (!res.ok) throw new Error(String(res.status));
-    const cfg = await res.json();
-    if (!cfg || !cfg.salt || !cfg.user || !cfg.pass || !(cfg.iterations > 0)) throw new Error('bad check file');
-    return cfg;
   };
 
   /* ---------- Log in ---------- */
@@ -156,34 +132,27 @@
       (user ? passIn : userIn).focus();
       return;
     }
-    if (noCrypto()) { alertBox('login-alert', NO_CRYPTO); return; }
-    busy(loginBtn, true, 'Checking…');
-    let okUser, okPass;
+    busy(loginBtn, true, 'Logging in…');
+    const svc = await service();
+    if (!svc) { busy(loginBtn, false, 'Log in'); alertBox('login-alert', OFFLINE); return; }
     try {
-      const cfg = await loadCheck();
-      const salt = fromB64(cfg.salt);
-      const [u, p] = await Promise.all([derive('user', user.toLowerCase(), salt, cfg.iterations), derive('pass', pass, salt, cfg.iterations)]);
-      okUser = same(u, cfg.user);
-      okPass = same(p, cfg.pass);
-    } catch {
-      busy(loginBtn, false, 'Log in');
-      alertBox('login-alert', 'Couldn’t check the login just now. Check your internet connection and try again.');
-      return;
-    }
-    busy(loginBtn, false, 'Log in');
-    if (okUser && okPass) {
-      auth.logIn($('login-keep-checkbox').checked);
+      const keep = $('login-keep-checkbox').checked;
+      const account = await svc.signIn(user, pass, keep);
+      auth.logIn(keep, account);
       passIn.value = '';
       location.assign(afterLogin());
-      return;
+    } catch (err) {
+      busy(loginBtn, false, 'Log in');
+      if (err.field === 'user') {
+        setErr(userIn, 'Please enter a valid username or email.');
+        alertBox('login-alert', user.includes('@') ? 'The email is wrong: no account uses it.' : 'The username is wrong: no account uses it.');
+        userIn.focus(); userIn.select();
+      } else if (err.field === 'password') {
+        setErr(passIn, 'Please enter the correct password.');
+        alertBox('login-alert', 'The password is wrong.');
+        passIn.focus(); passIn.select();
+      } else alertBox('login-alert', err.message || OFFLINE);
     }
-    if (!okUser) setErr(userIn, 'Please enter a valid username or email.');
-    if (!okPass) setErr(passIn, 'Please enter the correct password.');
-    alertBox('login-alert', !okUser && !okPass ? 'The username and password are both wrong.'
-      : !okUser ? 'The username is wrong.' : 'The password is wrong.');
-    const first = okUser ? passIn : userIn;
-    first.focus();
-    first.select();
   });
 
   /* ---------- Sign up ---------- */
@@ -203,146 +172,155 @@
     setErr(su('password'), rules.password(su('password').value));
     setErr(su('confirm-password'), rules.samePassword(su('confirm-password').value, su('password').value));
     if (firstBad(signupForm)) { alertBox('signup-alert', 'Fix the fields marked below.'); return; }
-    const service = accounts();
-    if (!service) { alertBox('signup-alert', NOT_READY + 'no account was made yet. Sign-up opens soon.', 'info'); return; }
     busy(signupBtn, true, 'Creating your account…');
+    const svc = await service();
+    if (!svc) { busy(signupBtn, false, 'Sign up'); alertBox('signup-alert', OFFLINE); return; }
     try {
-      await service.signUp({ name: v('name'), email: v('email'), username: v('username'), password: su('password').value });
-      auth.logIn(false);
+      const account = await svc.signUp({ name: v('name'), email: v('email'), username: v('username'), password: su('password').value });
+      auth.logIn(false, account);
       location.assign('../index.html#edit');
     } catch (err) {
-      alertBox('signup-alert', err.message || 'Couldn’t create the account. Try again.');
-      if (err.field) setErr(su(err.field), err.message);
-    } finally { busy(signupBtn, false, 'Sign up'); }
+      busy(signupBtn, false, 'Sign up');
+      alertBox('signup-alert', err.message || OFFLINE);
+      if (err.field && su(err.field)) { setErr(su(err.field), err.message); su(err.field).focus(); }
+    }
   });
 
-  /* ---------- Forgot username / password pop-ups ---------- */
-  const forgot = (kind, { first, firstRule, newRules, send, save }) => {
-    const dlg = $(`forgot-${kind}-dialog`);
-    const form = $(`forgot-${kind}-form`);
-    const step = name => {
-      form.dataset.step = name;
-      form.querySelectorAll('[data-step-panel]').forEach(p => { p.hidden = p.dataset.stepPanel !== name; });
-    };
-    clearOnType(form, `forgot-${kind}-alert`);
-    $(`login-forgot-${kind}-btn`).addEventListener('click', () => {
-      step('email');
-      alertBox(`forgot-${kind}-alert`, '');
-      form.querySelectorAll('input').forEach(i => setErr(i, ''));
-      const typed = userIn.value.trim();
-      if (typed && !$(first).value) $(first).value = kind === 'username' && !typed.includes('@') ? '' : typed;
-      dlg.showModal();
-      $(first).focus();
-    });
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      alertBox(`forgot-${kind}-alert`, '');
-      const service = accounts();
-      if (form.dataset.step === 'email') {
-        const input = $(first);
-        setErr(input, firstRule(input.value.trim()));
-        if (firstBad(form)) return;
-        if (!service) { alertBox(`forgot-${kind}-alert`, NOT_READY + 'no link was sent. This opens soon.', 'info'); return; }
-        try { await send(service, input.value.trim()); alertBox(`forgot-${kind}-alert`, 'Check your email: we sent you a link. Open it on this device to continue.', 'ok'); }
-        catch (err) { alertBox(`forgot-${kind}-alert`, err.message || 'Couldn’t send the link. Try again.'); }
-        return;
-      }
-      newRules();
-      if (firstBad(form)) return;
-      try { await save(service); alertBox(`forgot-${kind}-alert`, kind === 'password' ? 'Saved. Log in with your new password.' : 'Saved. Log in with your new username.', 'ok'); }
-      catch (err) { alertBox(`forgot-${kind}-alert`, err.message || 'Couldn’t save. Try again.'); }
-    });
-    return { dlg, step };
+  /* ---------- Pop-ups ---------- */
+  const stepper = form => name => {
+    form.dataset.step = name;
+    form.querySelectorAll('[data-step-panel]').forEach(p => { p.hidden = p.dataset.stepPanel !== name; });
   };
-  forgot('username', {
-    first: 'forgot-username-email-input', firstRule: rules.email,
-    newRules: () => {
-      const n = $('forgot-username-new-input'), c = $('forgot-username-confirm-input');
-      setErr(n, rules.username(n.value.trim()));
-      setErr(c, rules.sameUsername(c.value.trim(), n.value.trim()));
-    },
-    send: (s, email) => s.sendUsernameLink(email),
-    save: s => s.setUsername($('forgot-username-new-input').value.trim()),
-  });
-  forgot('password', {
-    first: 'forgot-password-email-input', firstRule: rules.userOrEmail,
-    newRules: () => {
-      const n = $('forgot-password-new-input'), c = $('forgot-password-confirm-input');
-      setErr(n, rules.password(n.value));
-      setErr(c, rules.samePassword(c.value, n.value));
-    },
-    send: (s, who) => s.sendPasswordLink(who),
-    save: s => s.setPassword($('forgot-password-new-input').value),
-  });
+  const resetDialog = (form, alertId) => { alertBox(alertId, ''); form.querySelectorAll('input').forEach(i => setErr(i, '')); };
 
-  /* ---------- Change the owner's login (GitHub token) ---------- */
-  const gh = (() => { try { return JSON.parse(localStorage.getItem('portfolio-github-v1') || '{}') || {}; } catch { return {}; } })();
-  const repo = (() => {  // on github.io the address names the repository; elsewhere use the one saved in Edit portfolio
-    const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
-    const firstSeg = location.pathname.split('/').filter(Boolean)[0];
-    if (m && firstSeg && firstSeg !== 'login') return `${m[1]}/${firstSeg}`;
-    return gh.repo || 'gopireddy146/qaportfolio';
-  })();
-  const branch = gh.branch || 'main';
-  $('change-repo-text').textContent = `Saves to the repository ${repo} (${branch} branch).`;
-  const tokenIn = $('change-token-input');
-  try { tokenIn.value = gh.token || sessionStorage.getItem('portfolio-github-token') || ''; } catch { tokenIn.value = gh.token || ''; }
-  const apiError = status => ({
-    401: 'GitHub says the token is wrong or has expired. Make a new token and paste it again.',
-    403: 'This token can’t write to the repository. Give it “Contents: Read and write” for this repository.',
-    404: 'GitHub can’t find the repository or branch, or the token has no access to it.',
-    409: 'The file changed on GitHub at the same moment. Press Save again.',
-    422: 'GitHub refused the file. Press Save again.',
-  }[status] || `GitHub returned an error (${status}). Try again in a minute.`);
-  const OFFLINE = 'Couldn’t reach GitHub. Check your internet connection and try again.';
-  const putFile = async (token, path, text, message) => {
-    const url = `https://api.github.com/repos/${repo}/contents/${path}`;
-    const headers = { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-    let res;
-    try { res = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' }); }
-    catch { throw new Error(OFFLINE); }
-    let sha;
-    if (res.ok) sha = (await res.json()).sha;
-    else if (res.status !== 404) throw new Error(apiError(res.status));
-    try { res = await fetch(url, { method: 'PUT', headers, body: JSON.stringify({ message, content: btoa(text), branch, ...(sha ? { sha } : {}) }) }); }
-    catch { throw new Error(OFFLINE); }
-    if (!res.ok) throw new Error(apiError(res.status));
-  };
-  const changeForm = $('change-form');
-  const nUser = $('change-username-input');
-  const nPass = $('change-password-input');
-  const nConfirm = $('change-confirm-input');
-  const changeBtn = $('change-submit-btn');
-  clearOnType(changeForm, 'change-alert');
-  changeForm.addEventListener('submit', async e => {
+  /* Forgot password */
+  const fpDlg = $('forgot-password-dialog');
+  const fpForm = $('forgot-password-form');
+  const fpStep = stepper(fpForm);
+  const fpWho = $('forgot-password-email-input');
+  const fpNew = $('forgot-password-new-input');
+  const fpConfirm = $('forgot-password-confirm-input');
+  const resetCode = params.get('mode') === 'resetPassword' ? params.get('oobCode') : '';
+  clearOnType(fpForm, 'forgot-password-alert');
+  $('login-forgot-password-btn').addEventListener('click', () => {
+    fpStep('email');
+    resetDialog(fpForm, 'forgot-password-alert');
+    if (userIn.value.trim() && !fpWho.value) fpWho.value = userIn.value.trim();
+    fpDlg.showModal();
+    fpWho.focus();
+  });
+  fpForm.addEventListener('submit', async e => {
     e.preventDefault();
-    if (changeBtn.disabled) return;
-    const user = nUser.value.trim();
-    const pass = nPass.value;
-    const token = tokenIn.value.trim();
-    alertBox('change-alert', '');
-    setErr(nUser, user.length >= 3 ? '' : user ? 'Use at least 3 characters.' : 'Enter the new username.');
-    setErr(nPass, pass.length >= 8 ? '' : pass ? 'Use at least 8 characters.' : 'Enter the new password.');
-    setErr(nConfirm, !nConfirm.value ? 'Type the new password again.' : nConfirm.value !== pass ? 'The two passwords don’t match.' : '');
-    setErr(tokenIn, token ? '' : 'Paste your GitHub access token.');
-    if (firstBad(changeForm)) { alertBox('change-alert', 'Fix the fields marked below.'); return; }
-    if (noCrypto()) { alertBox('change-alert', NO_CRYPTO); return; }
-    busy(changeBtn, true, 'Saving…');
-    try {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iterations = 310000;
-      const [u, p] = await Promise.all([derive('user', user.toLowerCase(), salt, iterations), derive('pass', pass, salt, iterations)]);
-      const file = JSON.stringify({ v: 1, kdf: 'PBKDF2-SHA-256', iterations, salt: btoa(String.fromCharCode(...salt)), user: u, pass: p }, null, 2) + '\n';
-      await putFile(token, 'data/login.json', file, 'Change the portfolio login');
-    } catch (err) {
-      busy(changeBtn, false, 'Save the new login');
-      alertBox('change-alert', err.message || OFFLINE);
+    const btn = fpForm.querySelector(`[data-step-panel="${fpForm.dataset.step}"] button[type=submit]`);
+    if (btn.disabled) return;
+    alertBox('forgot-password-alert', '');
+    if (fpForm.dataset.step === 'email') {
+      setErr(fpWho, rules.userOrEmail(fpWho.value.trim()));
+      if (firstBad(fpForm)) return;
+      busy(btn, true, 'Sending…');
+      const svc = await service();
+      try {
+        if (!svc) throw new Error(OFFLINE);
+        const to = await svc.sendPasswordLink(fpWho.value.trim());
+        alertBox('forgot-password-alert', `We sent a link to ${to}. Open it on this device to set a new password. If it isn’t in your inbox, check spam.`, 'ok');
+      } catch (err) {
+        if (err.field === 'user') { setErr(fpWho, err.message); fpWho.focus(); } else alertBox('forgot-password-alert', err.message || OFFLINE);
+      } finally { busy(btn, false, 'Send the link'); }
       return;
     }
-    busy(changeBtn, false, 'Save the new login');
-    nPass.value = nConfirm.value = '';
-    alertBox('change-alert', 'Saved. The new username and password start working in about a minute, after GitHub updates the site.', 'ok');
+    setErr(fpNew, rules.password(fpNew.value));
+    setErr(fpConfirm, rules.samePassword(fpConfirm.value, fpNew.value));
+    if (firstBad(fpForm)) return;
+    busy(btn, true, 'Saving…');
+    const svc = await service();
+    try {
+      if (!svc) throw new Error(OFFLINE);
+      await svc.resetPassword(resetCode, fpNew.value);
+      fpNew.value = fpConfirm.value = '';
+      history.replaceState(null, '', location.pathname);
+      alertBox('forgot-password-alert', 'Saved. Close this and log in with your new password.', 'ok');
+      btn.hidden = true;
+    } catch (err) { alertBox('forgot-password-alert', err.message || OFFLINE); }
+    finally { busy(btn, false, 'Save the new password'); }
+  });
+  // The link from the email lands here: open the pop-up on "set a new password"
+  if (resetCode) {
+    fpStep('new');
+    fpDlg.showModal();
+    fpNew.focus();
+    service().then(async svc => {
+      if (!svc) { alertBox('forgot-password-alert', OFFLINE); return; }
+      try {
+        const email = await svc.checkPasswordLink(resetCode);
+        $('forgot-password-for').textContent = `Set a new password for ${email}. You’ll log in with it from now on.`;
+        userIn.value = email;
+      } catch (err) {
+        alertBox('forgot-password-alert', err.message);
+        fpStep('email');
+      }
+    });
+  }
+
+  /* Forgot username */
+  const fuDlg = $('forgot-username-dialog');
+  const fuForm = $('forgot-username-form');
+  const fuStep = stepper(fuForm);
+  const fuEmail = $('forgot-username-email-input');
+  const fuPass = $('forgot-username-password-input');
+  const fuNew = $('forgot-username-new-input');
+  const fuConfirm = $('forgot-username-confirm-input');
+  clearOnType(fuForm, 'forgot-username-alert');
+  $('login-forgot-username-btn').addEventListener('click', () => {
+    fuStep('email');
+    resetDialog(fuForm, 'forgot-username-alert');
+    const typed = userIn.value.trim();
+    if (typed.includes('@') && !fuEmail.value) fuEmail.value = typed;
+    fuDlg.showModal();
+    fuEmail.focus();
+  });
+  fuForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = fuForm.querySelector(`[data-step-panel="${fuForm.dataset.step}"] button[type=submit]`);
+    if (btn.disabled) return;
+    alertBox('forgot-username-alert', '');
+    const svc = await service();
+    if (fuForm.dataset.step === 'email') {
+      setErr(fuEmail, rules.email(fuEmail.value.trim()));
+      setErr(fuPass, fuPass.value ? '' : 'Enter your password.');
+      if (firstBad(fuForm)) return;
+      busy(btn, true, 'Checking…');
+      try {
+        if (!svc) throw new Error(OFFLINE);
+        await svc.checkForUsernameChange(fuEmail.value.trim(), fuPass.value);
+        fuPass.value = '';
+        fuStep('new');
+        fuNew.focus();
+      } catch (err) {
+        if (err.field === 'user') { setErr(fuEmail, 'No account uses this email.'); fuEmail.focus(); }
+        else if (err.field === 'password') { setErr(fuPass, 'Please enter the correct password.'); fuPass.focus(); }
+        else alertBox('forgot-username-alert', err.message || OFFLINE);
+      } finally { busy(btn, false, 'Continue'); }
+      return;
+    }
+    setErr(fuNew, rules.username(fuNew.value.trim()));
+    setErr(fuConfirm, rules.sameUsername(fuConfirm.value.trim(), fuNew.value.trim()));
+    if (firstBad(fuForm)) return;
+    busy(btn, true, 'Saving…');
+    try {
+      if (!svc) throw new Error(OFFLINE);
+      const account = await svc.changeUsername(fuNew.value.trim());
+      auth.logIn(false, account);
+      alertBox('forgot-username-alert', `Saved. Your username is now ${account.username}, and you’re logged in.`, 'ok');
+      setTimeout(() => location.assign(afterLogin()), 1500);
+    } catch (err) {
+      if (err.field === 'new') { setErr(fuNew, err.message); fuNew.focus(); } else alertBox('forgot-username-alert', err.message || OFFLINE);
+      busy(btn, false, 'Save the new username');
+    }
   });
 
   route(false);
+  // The note on this device says "logged in" but Firebase has no sign-in (it ended, or was cleared): log out here too
+  service().then(async svc => {
+    if (svc && auth.loggedIn() && !(await svc.current().catch(() => true))) { await auth.logOut({ go: false }); route(false); }
+  });
 })();

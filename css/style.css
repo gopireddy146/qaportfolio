@@ -708,3 +708,10 @@ dialog.sentdialog{width:min(420px,calc(100vw - 32px))}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none !important;transition:none !important}
 }
+
+/* Your own or a shared portfolio is loading: hide the sample until it's here */
+html[data-pf-loading=on] #main-content{visibility:hidden}
+html[data-pf-loading=on] body::after{content:"Loading the portfolio…";position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);color:var(--muted);font-weight:600}
+.pfnotice{margin:0;padding:12px max(5vw,16px);background:color-mix(in srgb,#2f6fd6 10%,var(--bg));color:var(--ink);font-weight:500;text-align:center}
+.mylink .linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mylink .linkrow input{flex:1 1 220px;min-width:0}

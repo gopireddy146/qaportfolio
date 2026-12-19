@@ -53,11 +53,15 @@
   const newId = () => (crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`).slice(0, 8);
   const findResume = id => db.resumes.find(r => r.id === id);
 
-  // The portfolio's details (this browser's unpublished edits first)
+  // Your portfolio's details: this browser's unsaved edits first, then your saved portfolio (logged in), else the sample
   const portfolio = () => {
-    let d = null;
-    try { d = JSON.parse(localStorage.getItem('portfolio-draft-v1') || 'null'); } catch { /* none */ }
-    return d || window.PROFILE || {};
+    const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
+    const me = window.portfolioAuth?.account?.();
+    if (me?.uid) {
+      const mine = read('portfolio-mine-v1');
+      return read(`portfolio-draft-v1:${me.uid}`) || (mine?.uid === me.uid ? mine.profile : null) || window.PROFILE || {};
+    }
+    return read('portfolio-draft-v1') || window.PROFILE || {};
   };
   const emptyData = () => ({
     personal: { name: '', title: '', phone: '', email: '', location: '', linkedin: '', github: '' },

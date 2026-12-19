@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// QA Portfolio accounts. Paste this into Firebase console → Firestore → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Usernames: anyone can look one up (to log in with it). You can claim a free one
+    // for yourself, and give up your own. Nobody can list them or take someone else's.
+    match /usernames/{name} {
+      allow get: if true;
+      allow create: if signedIn()
+        && name.matches('^[a-z][a-z0-9._]{2,19}$')
+        && request.resource.data.keys().hasOnly(['uid', 'email'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Emails: only to tell "no account uses this email" from "wrong password".
+    match /emails/{email} {
+      allow get: if true;
+      allow create: if signedIn()
+        && email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Account details: only the person themselves.
+    match /users/{uid} {
+      allow read, write: if isMe(uid);
+    }
+
+    // Portfolios: anyone can read one (that's the share link); only its owner can change it.
+    match /portfolios/{uid} {
+      allow get: if true;
+      allow create, update: if isMe(uid)
+        && request.resource.data.keys().hasOnly(['profile', 'username', 'updatedAt']);
+      allow delete: if isMe(uid);
+    }
+  }
+}

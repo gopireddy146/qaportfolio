@@ -11,15 +11,17 @@
    - After logging in on a device, <html data-owner="on"> shows the extras
      (.owner-only) and hides .guest-only (the Log in button).
 
-   On github.io the testing and live sites share one browser storage, so the key
-   carries the repository name and each site has its own login.
+   Accounts themselves live in Firebase (js/accounts.js). This file only keeps a
+   small note of who is logged in on this device, so every page (even those that
+   don't load Firebase) knows at once. On github.io the testing and live sites
+   share one browser storage, so the note's key carries the repository name.
    ============================================================ */
 window.portfolioAuth = (() => {
   const me = document.currentScript;
   const ROOT = new URL('..', me.src).href;           // the site root (auth.js lives in js/)
   const LOGIN = ROOT + 'login/';
   const gh = /\.github\.io$/i.test(location.hostname);
-  const KEY = 'portfolio-login-v1' + (gh ? ':' + (location.pathname.split('/').filter(Boolean)[0] || '') : '');
+  const KEY = 'portfolio-login-v2' + (gh ? ':' + (location.pathname.split('/').filter(Boolean)[0] || '') : '');
   const DAYS = 30;
   const read = store => { try { return JSON.parse(window[store].getItem(KEY) || 'null'); } catch { return null; } };
   const loggedIn = () => {
@@ -31,11 +33,13 @@ window.portfolioAuth = (() => {
     for (const store of ['localStorage', 'sessionStorage']) { try { window[store].removeItem(KEY); } catch {} }
     try { localStorage.removeItem('portfolio-edit-mode'); } catch {}
   };
-  const logIn = keep => {
+  const logIn = (keep, account = {}) => {
     clear();
-    try { window[keep ? 'localStorage' : 'sessionStorage'].setItem(KEY, JSON.stringify({ t: Date.now() })); } catch {}
+    const { uid = '', username = '', name = '' } = account || {};
+    try { window[keep ? 'localStorage' : 'sessionStorage'].setItem(KEY, JSON.stringify({ t: Date.now(), uid, username, name })); } catch {}
     document.documentElement.dataset.owner = 'on';
   };
+  const account = () => (loggedIn() ? read('sessionStorage') || read('localStorage') : null);
   // Where to come back to after logging in: only a page of this site.
   const safeNext = next => {
     try {
@@ -48,17 +52,31 @@ window.portfolioAuth = (() => {
     return LOGIN + (n ? '?next=' + encodeURIComponent(n) : '');
   };
   const requireLogin = next => location.assign(loginUrl(next));
-  const logOut = () => {
+  // Forget the Firebase sign-in on this device too, even on pages that never loaded Firebase
+  const forgetFirebase = async () => {
+    try { await window.QAAccounts?.signOut(); } catch {}
+    try { Object.keys(sessionStorage).filter(k => k.startsWith('firebase:')).forEach(k => sessionStorage.removeItem(k)); } catch {}
+    try { indexedDB.deleteDatabase('firebaseLocalStorageDb'); } catch {}
+  };
+  const logOut = async ({ go = true } = {}) => {
     clear();
+    try { localStorage.removeItem('portfolio-mine-v1'); } catch {}
     delete document.documentElement.dataset.owner;
+    await forgetFirebase();
+    if (!go) return;
     location.assign(ROOT + 'index.html#home');
     if (location.pathname.replace(/index\.html$/, '') === new URL(ROOT).pathname) location.reload();
   };
 
-  try { localStorage.removeItem('portfolio-owner-v1'); } catch {}  // the old #owner switch no longer works
+  try { ['portfolio-owner-v1', 'portfolio-login-v1', 'portfolio-login-v1' + KEY.slice('portfolio-login-v2'.length)].forEach(k => { localStorage.removeItem(k); sessionStorage.removeItem(k); }); } catch {}  // older logins no longer count
   const isIn = loggedIn();
   if (isIn) document.documentElement.dataset.owner = 'on';
   else clear();
+  // The portfolio page shows your own portfolio (or a shared one, ?u=…): hide the sample until it has loaded
+  if ([ROOT, ROOT + 'index.html'].includes(location.href.split(/[?#]/)[0]) && (isIn || new URLSearchParams(location.search).has('u'))) {
+    document.documentElement.dataset.pfLoading = 'on';
+    setTimeout(() => { delete document.documentElement.dataset.pfLoading; }, 15000);
+  }
 
   // Locked page: go to Log in before anything shows.
   if (me.hasAttribute('data-gate') && !isIn) {
@@ -89,5 +107,5 @@ window.portfolioAuth = (() => {
     document.querySelectorAll('[data-login-link]').forEach(a => { a.href = loginUrl(); });
   });
 
-  return { loggedIn, logIn, logOut, loginUrl, requireLogin, safeNext, root: ROOT };
+  return { loggedIn, logIn, logOut, account, loginUrl, requireLogin, safeNext, root: ROOT };
 })();

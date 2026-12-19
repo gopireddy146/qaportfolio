@@ -1,12 +1,14 @@
 /* ============================================================
    Portfolio: the brief home page, the menu pages (views) and editing.
 
-   Content
-     window.PROFILE (js/profile-data.js) is what every visitor sees.
-     Edits made on the site are kept in this browser as a draft and
-     shown at once. "Publish" saves them to GitHub (js/profile-data.js
-     and a new photo) with the owner's access token; GitHub Pages then
-     updates the live site. "Download the data file" is the manual way.
+   Which portfolio shows (decided at the bottom of this file)
+     sample   visitors: window.PROFILE (js/profile-data.js), read-only.
+     public   ?u=username: that person's saved portfolio, read-only.
+              Its contact form sends to the email in their details.
+     mine     logged in: your own portfolio from your account
+              (js/accounts.js). Edits are kept in this browser as a draft
+              and shown at once; "Save to my account" saves them, and
+              everyone with your link sees them.
 
    Views
      Only the section named in the address shows: #about, #skills,
@@ -15,11 +17,11 @@
 
    Elements are found by id or data-testid, the same locators a test uses.
    ============================================================ */
-{
+const startPortfolio = SOURCE => {
   const byId = id => document.getElementById(id);
   const all = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-  const DRAFT_KEY = 'portfolio-draft-v1';        // unpublished edits (whole profile, may hold photoData)
+  const DRAFT_KEY = SOURCE.mode === 'mine' ? `portfolio-draft-v1:${SOURCE.account.uid}` : 'portfolio-draft-v1';  // unsaved edits (whole profile, may hold photoData)
   const PUB_KEY = 'portfolio-published-v1';      // { json, at } what was last published from here, until it is live
   const PHOTO_KEY = 'portfolio-photo-cache-v1';  // { path, data } a just-published photo, until it is live
   const EDIT_KEY = 'portfolio-edit-mode';
@@ -77,13 +79,15 @@
     };
   };
   const canon = p => JSON.stringify(normalize(p));
-  const live = normalize(window.PROFILE);
+  const live = normalize(SOURCE.profile);
+  const canEdit = () => SOURCE.mode === 'mine';
+  let neverSaved = !!SOURCE.isNew;
 
   // What was last published from this browser counts as published until GitHub Pages serves it
-  let pubRecord = store.get(PUB_KEY);
+  let pubRecord = SOURCE.mode === 'sample' ? store.get(PUB_KEY) : null;
   if (pubRecord && pubRecord.json === canon(live)) { store.del(PUB_KEY); pubRecord = null; }
   let baseline = pubRecord ? normalize(JSON.parse(pubRecord.json)) : live;
-  let photoCache = store.get(PHOTO_KEY);
+  let photoCache = SOURCE.mode === 'sample' ? store.get(PHOTO_KEY) : null;
   if (photoCache && photoCache.path === live.photo) { store.del(PHOTO_KEY); photoCache = null; }
 
   let data = (() => {
@@ -107,7 +111,6 @@
   const PEN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const BIN = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const editing = () => document.body.dataset.edit === 'on';
-  const isOwner = () => document.documentElement.dataset.owner === 'on';
   const setText = (id, t) => { const n = byId(id); if (n) n.textContent = t; };
   const fillChips = (id, items, testid, key) => {
     byId(id).replaceChildren(...items.map(t => el('li', { 'data-testid': testid, [`data-${key}`]: slug(t) }, t)));
@@ -392,9 +395,10 @@
     const h = decodeURIComponent(location.hash.slice(1));
     if (h === 'main-content') return view || 'home';
     if (h.startsWith('media-')) return 'media';
-    if (h === 'owner' || (h === 'edit' && !isOwner())) {  // editing needs a login
+    if (h === 'owner' || (h === 'edit' && !canEdit())) {  // editing is for your own portfolio, after logging in
       history.replaceState(null, '', '#home');
-      window.portfolioAuth.requireLogin(location.pathname + '#edit');
+      if (window.portfolioAuth.loggedIn()) location.assign(location.pathname + '#edit');
+      else window.portfolioAuth.requireLogin(location.pathname + '#edit');
       return 'home';
     }
     if (h === 'edit') return 'edit';
@@ -700,6 +704,17 @@
   const pubStatus = byId('publish-status');
   function renderPublishState() {
     const dirty = isDirty();
+    if (SOURCE.mode === 'mine') {
+      pubCard.dataset.state = dirty || neverSaved ? 'dirty' : 'clean';
+      setText('publish-state-text', neverSaved && !dirty
+        ? 'Your portfolio isn’t saved yet. Change the sample details to yours, then save to switch on your link.'
+        : dirty ? 'You have changes that only this browser shows. Save them to your account so everyone with your link sees them.'
+          : 'Everything is saved. Everyone with your link sees what you see.');
+      pubBtn.disabled = !(dirty || neverSaved);
+      discardBtn.disabled = !dirty;
+      updateEditBar();
+      return;
+    }
     const waiting = !dirty && !!pubRecord;
     pubCard.dataset.state = dirty ? 'dirty' : waiting ? 'waiting' : 'clean';
     setText('publish-state-text', dirty
@@ -776,7 +791,33 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
     if (!res.ok) throw new Error(apiError(res.status));
   };
 
+  // Your own portfolio: save it to your account
+  const saveToAccount = async () => {
+    pubBtn.disabled = true;
+    pubStatus.dataset.state = 'busy';
+    pubStatus.textContent = 'Saving to your account…';
+    const out = normalize(data);
+    if (data.photoData) out.photo = data.photoData;
+    try { await SOURCE.save(out); }
+    catch (x) {
+      pubStatus.dataset.state = 'error';
+      pubStatus.textContent = x.message || 'Couldn’t save. Try again.';
+      pubBtn.disabled = false;
+      return;
+    }
+    neverSaved = false;
+    baseline = normalize(out);
+    data = normalize(out);
+    store.del(DRAFT_KEY);
+    store.set('portfolio-mine-v1', { uid: SOURCE.account.uid, profile: out });
+    pubStatus.dataset.state = 'done';
+    pubStatus.textContent = 'Saved. Everyone with your link sees it now.';
+    renderAll();
+    fillProfileForm();
+  };
+
   pubBtn.addEventListener('click', async () => {
+    if (SOURCE.mode === 'mine') return saveToAccount();
     const repo = byId('github-repo-input').value.trim();
     const branch = byId('github-branch-input').value.trim() || 'main';
     const token = byId('github-token-input').value.trim();
@@ -864,8 +905,74 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
   });
 
   /* ---------- Start ---------- */
-  document.body.dataset.edit = isOwner() && store.get(EDIT_KEY) ? 'on' : 'off';
+  if (SOURCE.mode !== 'sample') byId('contact-form')?.removeAttribute('data-needs-login');  // a real person's portfolio: anyone can write to them
+  if (SOURCE.mode === 'mine') {
+    setText('publish-title', 'Save');
+    pubBtn.textContent = 'Save to my account';
+    byId('publish-download-btn').style.display = 'none';
+    byId('github-settings').hidden = true;
+    const link = SOURCE.linkFor(SOURCE.account.username);
+    const status = el('p', { id: 'my-link-status', 'data-testid': 'my-link-status', class: 'hint', role: 'status', 'aria-live': 'polite' });
+    byId('publish-card').before(el('div', { id: 'my-link-card', 'data-testid': 'my-link-card', class: 'card mylink' },
+      el('h3', { id: 'my-link-title', 'data-testid': 'my-link-title', text: 'Your portfolio link' }),
+      el('p', { class: 'hint', text: 'Send this link to recruiters. It shows your saved portfolio, and its contact form sends messages to the email in your details. (The first message asks you to confirm that email: open it and click Activate.)' }),
+      el('div', { class: 'linkrow' },
+        el('input', { type: 'text', id: 'my-link-input', 'data-testid': 'my-link-input', readonly: true, value: link, 'aria-labelledby': 'my-link-title' }),
+        el('button', { type: 'button', id: 'my-link-copy-btn', 'data-testid': 'my-link-copy-btn', class: 'btn small', text: 'Copy', onclick: async () => {
+          try { await navigator.clipboard.writeText(link); status.textContent = 'Link copied.'; }
+          catch { byId('my-link-input').select(); status.textContent = 'Select the link and copy it.'; }
+        } }),
+        el('a', { href: link, id: 'my-link-open-link', 'data-testid': 'my-link-open-link', class: 'btn small', target: '_blank', rel: 'noopener', text: 'Open' })),
+      status,
+      neverSaved ? el('p', { id: 'my-link-new-note', 'data-testid': 'my-link-new-note', class: 'hint', text: 'Your link works after your first save.' }) : null));
+  }
+  if (SOURCE.notice) byId('main-content').prepend(el('p', { id: 'portfolio-notice', 'data-testid': 'portfolio-notice', class: 'pfnotice', role: 'status', text: SOURCE.notice }));
+  document.body.dataset.edit = canEdit() && store.get(EDIT_KEY) ? 'on' : 'off';
   editCheck.checked = editing();
   renderAll();
   showView(viewFromHash(), false);
+};
+
+
+/* ---------- Which portfolio to show ---------- */
+{
+  const auth = window.portfolioAuth;
+  const who = (new URLSearchParams(location.search).get('u') || '').trim();
+  const sample = window.PROFILE;
+  const start = source => { delete document.documentElement.dataset.pfLoading; startPortfolio(source); };
+  if (!who && !auth.loggedIn()) start({ mode: 'sample', profile: sample });
+  else {
+    document.documentElement.dataset.pfLoading = 'on';
+    let cached = null;
+    try { cached = JSON.parse(localStorage.getItem('portfolio-mine-v1') || 'null'); } catch { /* none */ }
+    const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+    import('./accounts.js')
+      .then(m => within(m.accountsReady, 12000))
+      .then(async acc => {
+        if (who) {
+          let found = null;
+          try { found = await acc.loadPublic(who); }
+          catch (e) { return start({ mode: 'public', profile: sample, notice: e.message }); }
+          return start({ mode: 'public', profile: found ? found.profile : sample,
+                         notice: found ? '' : 'No portfolio uses this link yet. You’re seeing the sample portfolio.' });
+        }
+        const me = await acc.current();
+        if (!me) { await auth.logOut({ go: false }); return start({ mode: 'sample', profile: sample }); }
+        let profile = null;
+        try { profile = await acc.loadMine(); }
+        catch (e) {
+          if (cached?.uid === me.uid) return start({ mode: 'public', profile: cached.profile, notice: `${e.message} You’re seeing your last saved copy.` });
+          return start({ mode: 'sample', profile: sample, notice: e.message });
+        }
+        const isNew = !profile;
+        if (isNew) profile = { ...sample, name: me.name || sample.name, email: me.email || sample.email, photo: '', photoAlt: '' };
+        else try { localStorage.setItem('portfolio-mine-v1', JSON.stringify({ uid: me.uid, profile })); } catch { /* full */ }
+        start({ mode: 'mine', profile, account: me, isNew, save: out => acc.saveMine(out), linkFor: acc.linkFor });
+      })
+      .catch(() => {
+        const offline = 'Couldn’t reach the accounts service. Check your internet connection and refresh the page.';
+        if (!who && cached && cached.uid === auth.account()?.uid) start({ mode: 'public', profile: cached.profile, notice: `${offline} You’re seeing your last saved copy.` });
+        else start({ mode: who ? 'public' : 'sample', profile: sample, notice: offline });
+      });
+  }
 }

@@ -4,9 +4,8 @@
 
    The page has no site header or menu: just the QA Portfolio name at the top.
    js/login.js runs the forms, js/login-character.js the character (Three.js in login/lib/).
-   The owner's check values live in data/login.json (tools/make_login.py, or the
-   "change with your GitHub token" panel on the page). Accounts for everyone else
-   (sign-up, forgot username / password) need the accounts service: see README."""
+   Accounts are Firebase (js/accounts.js): sign up, log in with a username or email,
+   forgot password (an email link that opens the pop-up here) and forgot username."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from menu_html import LOGO
@@ -131,31 +130,14 @@ html = f'''<!DOCTYPE html>
       <!-- Already logged in -->
       <div id="login-done-screen" data-testid="login-done-screen" hidden>
         <h1 id="login-done-title" data-testid="login-done-title" tabindex="-1">You’re logged in</h1>
-        <p class="authlead">On this device you can edit the portfolio, open the notes and start the courses.</p>
+        <p class="authlead" id="login-done-text" data-testid="login-done-text">On this device you can edit your portfolio, open the notes and start the courses.</p>
         <div class="donebtns">
-          <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Go to Edit portfolio</a>
-          <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">Go to the portfolio</a>
+          <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Edit my portfolio</a>
+          <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">See my portfolio</a>
           <button type="button" id="login-logout-btn" data-testid="login-logout-btn" class="btn small" data-logout>Log out</button>
         </div>
       </div>
 
-      <!-- Site owner: change the login with the GitHub token -->
-      <div id="change-screen" data-testid="change-screen" hidden>
-        <h1 id="change-title" data-testid="change-title" tabindex="-1">Change the owner’s login</h1>
-        <p class="authlead">For the site owner. Your GitHub token proves it’s you, so this works even if you forgot the password. The new login is saved to the site’s repository and works about a minute later.</p>
-        <form id="change-form" data-testid="change-form" class="authform" novalidate aria-labelledby="change-title">
-          {alert('change')}
-          {text_field('change-username', 'New username', 'username', inputmode='email', hint='Your email works well. Capital letters don’t matter.')}
-          {pw_field('change-password', 'New password', 'new-password', 'At least 8 characters. Use one you don’t use anywhere else: this site is public.')}
-          {pw_field('change-confirm', 'Type the new password again', 'new-password')}
-          {pw_field('change-token', 'GitHub access token', 'off', 'The same token you use for Publish in Edit portfolio.')}
-          <p class="hint" id="change-repo-text" data-testid="change-repo-text"></p>
-          <button type="submit" id="change-submit-btn" data-testid="change-submit-btn" class="btn solid full">Save the new login</button>
-        </form>
-        <p class="authswitch"><a href="#" id="change-back-link" data-testid="change-back-link">Back to Log in</a></p>
-      </div>
-
-      <p class="ownerlink" id="login-owner-row"><a href="#change" id="login-change-link" data-testid="login-change-link">Site owner? Change the login with your GitHub token</a></p>
     </section>
   </main>
 
@@ -166,12 +148,13 @@ html = f'''<!DOCTYPE html>
     <form id="forgot-username-form" data-testid="forgot-username-form" class="authform" novalidate data-step="email">
       {alert('forgot-username')}
       <div data-step-panel="email">
-        <p class="authlead">Enter the email you signed up with. We’ll send you a link; open it and you can choose a new username.</p>
+        <p class="authlead">Enter the email and password of your account. Then you can choose a new username. Forgot the password too? Use Forgot password first.</p>
         {text_field('forgot-username-email', 'Email', 'email', kind='email', inputmode='email')}
-        <button type="submit" id="forgot-username-send-btn" data-testid="forgot-username-send-btn" class="btn solid full">Send the link</button>
+        {pw_field('forgot-username-password', 'Password', 'current-password')}
+        <button type="submit" id="forgot-username-send-btn" data-testid="forgot-username-send-btn" class="btn solid full">Continue</button>
       </div>
       <div data-step-panel="new" hidden>
-        <p class="authlead">Choose a new username. You’ll log in with it from now on.</p>
+        <p class="authlead">Choose a new username. You’ll log in with it from now on, and your portfolio link changes to it.</p>
         {text_field('forgot-username-new', 'New username', 'username', maxlength='20', hint='3 to 20 letters, numbers, dots or underscores. Starts with a letter.')}
         {text_field('forgot-username-confirm', 'Confirm new username', 'off', maxlength='20')}
         <button type="submit" id="forgot-username-save-btn" data-testid="forgot-username-save-btn" class="btn solid full">Save the new username</button>
@@ -191,7 +174,7 @@ html = f'''<!DOCTYPE html>
         <button type="submit" id="forgot-password-send-btn" data-testid="forgot-password-send-btn" class="btn solid full">Send the link</button>
       </div>
       <div data-step-panel="new" hidden>
-        <p class="authlead">Set a new password. You’ll log in with it from now on.</p>
+        <p class="authlead" id="forgot-password-for">Set a new password. You’ll log in with it from now on.</p>
         {pw_field('forgot-password-new', 'New password', 'new-password', 'At least 8 characters, with a letter and a number.')}
         {pw_field('forgot-password-confirm', 'Confirm new password', 'new-password')}
         <button type="submit" id="forgot-password-save-btn" data-testid="forgot-password-save-btn" class="btn solid full">Save the new password</button>
@@ -201,6 +184,7 @@ html = f'''<!DOCTYPE html>
 
   <script src="../js/menu.js"></script>
   <script src="../js/login.js"></script>
+  <script type="module" src="../js/accounts.js"></script>
   <script type="module" src="../js/login-character.js"></script>
 </body>
 </html>

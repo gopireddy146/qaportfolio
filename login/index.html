@@ -133,63 +133,14 @@
       <!-- Already logged in -->
       <div id="login-done-screen" data-testid="login-done-screen" hidden>
         <h1 id="login-done-title" data-testid="login-done-title" tabindex="-1">You’re logged in</h1>
-        <p class="authlead">On this device you can edit the portfolio, open the notes and start the courses.</p>
+        <p class="authlead" id="login-done-text" data-testid="login-done-text">On this device you can edit your portfolio, open the notes and start the courses.</p>
         <div class="donebtns">
-          <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Go to Edit portfolio</a>
-          <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">Go to the portfolio</a>
+          <a href="../index.html#edit" id="login-edit-link" data-testid="login-edit-link" class="btn solid">Edit my portfolio</a>
+          <a href="../index.html" id="login-home-link" data-testid="login-home-link" class="btn small">See my portfolio</a>
           <button type="button" id="login-logout-btn" data-testid="login-logout-btn" class="btn small" data-logout>Log out</button>
         </div>
       </div>
 
-      <!-- Site owner: change the login with the GitHub token -->
-      <div id="change-screen" data-testid="change-screen" hidden>
-        <h1 id="change-title" data-testid="change-title" tabindex="-1">Change the owner’s login</h1>
-        <p class="authlead">For the site owner. Your GitHub token proves it’s you, so this works even if you forgot the password. The new login is saved to the site’s repository and works about a minute later.</p>
-        <form id="change-form" data-testid="change-form" class="authform" novalidate aria-labelledby="change-title">
-          <div class="alert" id="change-alert" data-testid="change-alert" role="alert" hidden></div>
-          <div class="field">
-              <label for="change-username-input" id="change-username-label">New username</label>
-              <input type="text" id="change-username-input" data-testid="change-username-input" name="change-username" autocomplete="username" inputmode="email"
-                     spellcheck="false" autocapitalize="none" aria-describedby="change-username-error change-username-hint" aria-invalid="false" data-character="watch">
-              <p class="hint" id="change-username-hint">Your email works well. Capital letters don’t matter.</p>
-              <p class="error" id="change-username-error" data-testid="change-username-error"></p>
-            </div>
-          <div class="field">
-              <label for="change-password-input" id="change-password-label">New password</label>
-              <div class="pwbox">
-                <input type="password" id="change-password-input" data-testid="change-password-input" name="change-password" autocomplete="new-password"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-password-error change-password-hint" aria-invalid="false" data-character="secret">
-                <button type="button" class="pwshow" id="change-password-show-btn" data-testid="change-password-show-btn" aria-controls="change-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
-              </div>
-              <p class="hint" id="change-password-hint">At least 8 characters. Use one you don’t use anywhere else: this site is public.</p>
-              <p class="error" id="change-password-error" data-testid="change-password-error"></p>
-            </div>
-          <div class="field">
-              <label for="change-confirm-input" id="change-confirm-label">Type the new password again</label>
-              <div class="pwbox">
-                <input type="password" id="change-confirm-input" data-testid="change-confirm-input" name="change-confirm" autocomplete="new-password"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-confirm-error" aria-invalid="false" data-character="secret">
-                <button type="button" class="pwshow" id="change-confirm-show-btn" data-testid="change-confirm-show-btn" aria-controls="change-confirm-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
-              </div>
-              <p class="error" id="change-confirm-error" data-testid="change-confirm-error"></p>
-            </div>
-          <div class="field">
-              <label for="change-token-input" id="change-token-label">GitHub access token</label>
-              <div class="pwbox">
-                <input type="password" id="change-token-input" data-testid="change-token-input" name="change-token" autocomplete="off"
-                       spellcheck="false" autocapitalize="none" aria-describedby="change-token-error change-token-hint" aria-invalid="false" data-character="secret">
-                <button type="button" class="pwshow" id="change-token-show-btn" data-testid="change-token-show-btn" aria-controls="change-token-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
-              </div>
-              <p class="hint" id="change-token-hint">The same token you use for Publish in Edit portfolio.</p>
-              <p class="error" id="change-token-error" data-testid="change-token-error"></p>
-            </div>
-          <p class="hint" id="change-repo-text" data-testid="change-repo-text"></p>
-          <button type="submit" id="change-submit-btn" data-testid="change-submit-btn" class="btn solid full">Save the new login</button>
-        </form>
-        <p class="authswitch"><a href="#" id="change-back-link" data-testid="change-back-link">Back to Log in</a></p>
-      </div>
-
-      <p class="ownerlink" id="login-owner-row"><a href="#change" id="login-change-link" data-testid="login-change-link">Site owner? Change the login with your GitHub token</a></p>
     </section>
   </main>
 
@@ -200,17 +151,26 @@
     <form id="forgot-username-form" data-testid="forgot-username-form" class="authform" novalidate data-step="email">
       <div class="alert" id="forgot-username-alert" data-testid="forgot-username-alert" role="alert" hidden></div>
       <div data-step-panel="email">
-        <p class="authlead">Enter the email you signed up with. We’ll send you a link; open it and you can choose a new username.</p>
+        <p class="authlead">Enter the email and password of your account. Then you can choose a new username. Forgot the password too? Use Forgot password first.</p>
         <div class="field">
               <label for="forgot-username-email-input" id="forgot-username-email-label">Email</label>
               <input type="email" id="forgot-username-email-input" data-testid="forgot-username-email-input" name="forgot-username-email" autocomplete="email" inputmode="email"
                      spellcheck="false" autocapitalize="none" aria-describedby="forgot-username-email-error" aria-invalid="false" data-character="watch">
               <p class="error" id="forgot-username-email-error" data-testid="forgot-username-email-error"></p>
             </div>
-        <button type="submit" id="forgot-username-send-btn" data-testid="forgot-username-send-btn" class="btn solid full">Send the link</button>
+        <div class="field">
+              <label for="forgot-username-password-input" id="forgot-username-password-label">Password</label>
+              <div class="pwbox">
+                <input type="password" id="forgot-username-password-input" data-testid="forgot-username-password-input" name="forgot-username-password" autocomplete="current-password"
+                       spellcheck="false" autocapitalize="none" aria-describedby="forgot-username-password-error" aria-invalid="false" data-character="secret">
+                <button type="button" class="pwshow" id="forgot-username-password-show-btn" data-testid="forgot-username-password-show-btn" aria-controls="forgot-username-password-input" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Show</span></button>
+              </div>
+              <p class="error" id="forgot-username-password-error" data-testid="forgot-username-password-error"></p>
+            </div>
+        <button type="submit" id="forgot-username-send-btn" data-testid="forgot-username-send-btn" class="btn solid full">Continue</button>
       </div>
       <div data-step-panel="new" hidden>
-        <p class="authlead">Choose a new username. You’ll log in with it from now on.</p>
+        <p class="authlead">Choose a new username. You’ll log in with it from now on, and your portfolio link changes to it.</p>
         <div class="field">
               <label for="forgot-username-new-input" id="forgot-username-new-label">New username</label>
               <input type="text" id="forgot-username-new-input" data-testid="forgot-username-new-input" name="forgot-username-new" autocomplete="username" maxlength="20"
@@ -246,7 +206,7 @@
         <button type="submit" id="forgot-password-send-btn" data-testid="forgot-password-send-btn" class="btn solid full">Send the link</button>
       </div>
       <div data-step-panel="new" hidden>
-        <p class="authlead">Set a new password. You’ll log in with it from now on.</p>
+        <p class="authlead" id="forgot-password-for">Set a new password. You’ll log in with it from now on.</p>
         <div class="field">
               <label for="forgot-password-new-input" id="forgot-password-new-label">New password</label>
               <div class="pwbox">
@@ -273,6 +233,7 @@
 
   <script src="../js/menu.js"></script>
   <script src="../js/login.js"></script>
+  <script type="module" src="../js/accounts.js"></script>
   <script type="module" src="../js/login-character.js"></script>
 </body>
 </html>
