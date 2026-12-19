@@ -13,7 +13,7 @@
   const $ = id => document.getElementById(id);
   const auth = window.portfolioAuth;
   const params = new URLSearchParams(location.search);
-  const afterLogin = () => auth.safeNext(params.get('next') || '') || '../index.html#edit';
+  const afterLogin = () => auth.safeNext(params.get('next') || '') || '../index.html';   // your portfolio's home page, unless a page sent you here
   const OFFLINE = 'Couldn’t reach the accounts service. Check your internet connection and try again.';
   // js/accounts.js is a module that loads after this script: wait for it (up to 10 seconds)
   const service = () => new Promise(resolve => {

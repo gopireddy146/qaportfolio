@@ -967,7 +967,8 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
         const isNew = !profile;
         if (isNew) profile = { ...sample, name: me.name || sample.name, email: me.email || sample.email, photo: '', photoAlt: '' };
         else try { localStorage.setItem('portfolio-mine-v1', JSON.stringify({ uid: me.uid, profile })); } catch { /* full */ }
-        start({ mode: 'mine', profile, account: me, isNew, save: out => acc.saveMine(out), linkFor: acc.linkFor });
+        start({ mode: 'mine', profile, account: me, isNew, save: out => acc.saveMine(out), linkFor: acc.linkFor,
+                notice: isNew && !location.hash.startsWith('#edit') ? `Welcome, ${(me.name || me.username).split(' ')[0]}! This is your portfolio, starting from the sample. Open Menu → Edit portfolio to put in your details and save them.` : '' });
       })
       .catch(() => {
         const offline = 'Couldn’t reach the accounts service. Check your internet connection and refresh the page.';

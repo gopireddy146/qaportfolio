@@ -148,10 +148,9 @@ No site header or menu: the **QA Portfolio** name on top, an animated 3D charact
 | What you type | What the page says |
 |---|---|
 | Nothing | *Enter your username or email and your password.* (each empty box is marked) |
-| Wrong username, right password | *The username is wrong.* Box: *Please enter a valid username or email.* |
+| A username or email no account uses | *The username is wrong: no account uses it.* (or *The email is wrong…*). Box: *Please enter a valid username or email.* |
 | Right username, wrong password | *The password is wrong.* Box: *Please enter the correct password.* |
-| Both wrong | *The username and password are both wrong.* Both boxes marked. |
-| Both right | Back to the page that asked for the login, or Edit portfolio. |
+| Both right | Back to the page that asked for the login, or your portfolio's home page. |
 
 - **Keep me logged in for 30 days:** ticked, the login stays 30 days; not ticked, it ends when the browser closes.
 - **Log out:** beside Menu, in the Menu, or on the Log in page.
