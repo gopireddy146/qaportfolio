@@ -26,7 +26,7 @@ def header(p='', on_home=True, active=''):
     cur = lambda k: ' aria-current="page"' if active == k else ''
     groups += (f'<ul class="mlist medit">'
                f'<li class="guest-only"><a href="{href("login/")}" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link{cur("login")}>{KEY}Log in</a></li>'
-               f'<li class="owner-only"><a href="{href("#edit")}" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"{cur("edit")}>{PEN}Edit portfolio</a></li>'
+               f'<li><a href="{href("#edit")}" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"{cur("edit")}>{PEN}Edit portfolio</a></li>'
                f'<li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout>{OUT}Log out</button></li>'
                '</ul>')
     return f'''  <header id="site-header" data-testid="site-header" class="head">

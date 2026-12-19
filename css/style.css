@@ -715,3 +715,6 @@ html[data-pf-loading=on] body::after{content:"Loading the portfolio…";position
 .pfnotice{margin:0;padding:12px max(5vw,16px);background:color-mix(in srgb,#2f6fd6 10%,var(--bg));color:var(--ink);font-weight:500;text-align:center}
 .mylink .linkrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .mylink .linkrow input{flex:1 1 220px;min-width:0}
+
+.heroedit[hidden]{display:none}
+body[data-edit=on] .heroedit{display:none}

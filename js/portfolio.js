@@ -926,6 +926,7 @@ window.PROFILE = ${JSON.stringify(normalize(p), null, 2)};
       status,
       neverSaved ? el('p', { id: 'my-link-new-note', 'data-testid': 'my-link-new-note', class: 'hint', text: 'Your link works after your first save.' }) : null));
   }
+  if (SOURCE.mode === 'public') byId('hero-edit-portfolio-link').hidden = true;   // someone else's portfolio: nothing to edit here
   if (SOURCE.notice) byId('main-content').prepend(el('p', { id: 'portfolio-notice', 'data-testid': 'portfolio-notice', class: 'pfnotice', role: 'status', text: SOURCE.notice }));
   document.body.dataset.edit = canEdit() && store.get(EDIT_KEY) ? 'on' : 'off';
   editCheck.checked = editing();

@@ -80,7 +80,7 @@ Each item opens one page at a time; the address shows it (`#about`, `#skills` â€
 
 ## Editing your portfolio
 
-**Edit portfolio needs a login.** Press **Log in** beside Menu, and after logging in you land on Edit portfolio. Typing `#edit` without logging in opens the Log in page. Details: [Log in](#log-in).
+**Edit portfolio needs a login.** Everyone sees **Edit portfolio** (in the Menu and as a button on the home page); pressing it without logging in opens the Log in page, and after logging in you land on Edit portfolio. Typing `#edit` without logging in opens the Log in page. Details: [Log in](#log-in).
 
 Open **Menu â†’ Edit portfolio**.
 
@@ -194,6 +194,7 @@ Media and links added with **Add media** / **Add link** are still kept only in t
 |---|---|
 | Header: Log in / Log out | `nav-login-btn`, `nav-logout-btn-head` |
 | Menu: Log in / Edit portfolio / Log out | `nav-login-link`, `nav-edit-link`, `nav-logout-btn` |
+| Home page: Edit portfolio button | `hero-edit-portfolio-link` (hidden on someone else's shared portfolio) |
 | Tabs | `auth-login-tab`, `auth-signup-tab`, `auth-login-panel`, `auth-signup-panel` |
 | Log in | `login-form`, `login-username-input`, `login-password-input`, `login-password-show-btn`, `login-keep-checkbox`, `login-submit-btn`, `login-alert`, `login-username-error`, `login-password-error` |
 | Sign up | `signup-form`, `signup-name-input`, `signup-email-input`, `signup-username-input`, `signup-confirm-username-input`, `signup-password-input`, `signup-confirm-password-input`, `signup-submit-btn`, `signup-alert` (each input has a matching `-error`) |
