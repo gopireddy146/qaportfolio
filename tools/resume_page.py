@@ -4,6 +4,7 @@
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from menu_html import header
+from ai_html import mic_row, SPARK
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLUS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
@@ -22,6 +23,7 @@ html = f'''<!DOCTYPE html>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/resume.css">
+  <link rel="stylesheet" href="../css/aitools.css">
   <script src="../js/auth.js"></script>
 </head>
 <body id="page-body" data-testid="page-body" data-screen="list" data-pane="edit">
@@ -96,6 +98,7 @@ html = f'''<!DOCTYPE html>
             <select id="resume-template-select" data-testid="resume-template-select" name="resumeTemplate"></select>
           </div>
           <div class="edbtns">
+            <button type="button" id="resume-ai-btn" data-needs-login="" data-testid="resume-ai-btn" class="btn solid small" aria-haspopup="dialog" aria-controls="resume-ai-dialog">{SPARK}<span>Make it with AI</span></button>
             <button type="button" id="resume-fill-btn" data-needs-login="" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
             <button type="button" id="resume-copy-btn" data-needs-login="" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
             <button type="button" id="resume-pdf-btn" data-needs-login="" data-testid="resume-pdf-btn" class="btn solid small">{DL}<span>Download PDF</span></button>
@@ -139,6 +142,65 @@ html = f'''<!DOCTYPE html>
     </section>
   </main>
 
+  <!-- ========== Make it with AI ========== -->
+  <dialog id="resume-ai-dialog" data-testid="resume-ai-dialog" class="aidialog aitools" aria-labelledby="resume-ai-title">
+    <div class="aihead">
+      <h2 id="resume-ai-title" data-testid="resume-ai-title">Make my resume with AI</h2>
+      <button type="button" class="x" id="resume-ai-close-btn" data-testid="resume-ai-close-btn" aria-label="Close">×</button>
+    </div>
+    <div class="aibody">
+      <div class="aitabs" role="tablist" aria-label="How to give your details">
+        <button type="button" role="tab" id="resume-ai-ask-tab" data-testid="resume-ai-ask-tab" aria-selected="true" aria-controls="resume-ai-ask-panel">Answer questions</button>
+        <button type="button" role="tab" id="resume-ai-text-tab" data-testid="resume-ai-text-tab" aria-selected="false" aria-controls="resume-ai-text-panel" tabindex="-1">Type or say it all</button>
+      </div>
+
+      <section id="resume-ai-ask-panel" data-testid="resume-ai-ask-panel" role="tabpanel" aria-labelledby="resume-ai-ask-tab">
+        <p class="aistep" id="resume-ai-step" data-testid="resume-ai-step">Question 1 of 12</p>
+        <label class="aiq" for="resume-ai-answer-input" id="resume-ai-question" data-testid="resume-ai-question"></label>
+        <p class="hint" id="resume-ai-question-hint" data-testid="resume-ai-question-hint"></p>
+        <textarea id="resume-ai-answer-input" data-testid="resume-ai-answer-input" rows="3" maxlength="3000" aria-describedby="resume-ai-question-hint"></textarea>
+        {mic_row('resume-ai-ask', 'resume-ai-answer-input')}
+        <div class="aiactions">
+          <button type="button" id="resume-ai-back-btn" data-testid="resume-ai-back-btn" class="btn line small">Back</button>
+          <span class="grow"></span>
+          <button type="button" id="resume-ai-skip-btn" data-testid="resume-ai-skip-btn" class="btn line small">Skip</button>
+          <button type="button" id="resume-ai-next-btn" data-testid="resume-ai-next-btn" class="btn solid small">Next</button>
+        </div>
+      </section>
+
+      <section id="resume-ai-text-panel" data-testid="resume-ai-text-panel" role="tabpanel" aria-labelledby="resume-ai-text-tab" hidden>
+        <label class="aiq" for="resume-ai-text-input">Tell us about you, in your own words</label>
+        <p class="hint" id="resume-ai-text-hint">Your name, phone, email, city, the job you want, education, skills, projects, any work experience, courses. Type it, paste it, or press Speak and say it.</p>
+        <textarea id="resume-ai-text-input" data-testid="resume-ai-text-input" rows="8" maxlength="6000" aria-describedby="resume-ai-text-hint"></textarea>
+        {mic_row('resume-ai-text', 'resume-ai-text-input')}
+        <div class="aiactions"><span class="grow"></span>
+          <button type="button" id="resume-ai-text-btn" data-testid="resume-ai-text-btn" class="btn solid small">Make my resume</button>
+        </div>
+      </section>
+
+      <div class="alert" id="resume-ai-alert" data-testid="resume-ai-alert" role="alert" hidden></div>
+      <div class="aibusy" id="resume-ai-busy" data-testid="resume-ai-busy" role="status" hidden>Writing your resume… this takes a few seconds.</div>
+
+      <section id="resume-ai-result" data-testid="resume-ai-result" aria-labelledby="resume-ai-result-title" hidden>
+        <h3 id="resume-ai-result-title" class="aiq">Choose the one you like</h3>
+        <p class="hint">Left: your own words, just sorted into the resume. Right: the same facts, written up by AI. You can change anything after choosing.</p>
+        <div class="compare">
+          <article class="choice" id="resume-ai-mine-card" data-testid="resume-ai-mine-card" aria-labelledby="resume-ai-mine-title">
+            <span class="aitag">Your words</span><h4 id="resume-ai-mine-title">As you gave it</h4>
+            <div class="body" id="resume-ai-mine-preview" data-testid="resume-ai-mine-preview"></div>
+            <button type="button" id="resume-ai-use-mine-btn" data-testid="resume-ai-use-mine-btn" class="btn line small">Use this one</button>
+          </article>
+          <article class="choice" id="resume-ai-better-card" data-testid="resume-ai-better-card" aria-labelledby="resume-ai-better-title">
+            <span class="aitag">AI</span><h4 id="resume-ai-better-title">Written up by AI</h4>
+            <div class="body" id="resume-ai-better-preview" data-testid="resume-ai-better-preview"></div>
+            <button type="button" id="resume-ai-use-better-btn" data-testid="resume-ai-use-better-btn" class="btn solid small">Use this one</button>
+          </article>
+        </div>
+        <ul class="tips" id="resume-ai-tips" data-testid="resume-ai-tips" aria-label="To make it stronger"></ul>
+      </section>
+    </div>
+  </dialog>
+
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
       <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Resume builder</p>
@@ -153,6 +215,8 @@ html = f'''<!DOCTYPE html>
   <script src="../js/menu.js"></script>
   <script src="../js/resume-templates.js"></script>
   <script src="../js/resume.js"></script>
+  <script src="../js/voice.js"></script>
+  <script type="module" src="../js/resume-ai.js"></script>
 </body>
 </html>
 '''

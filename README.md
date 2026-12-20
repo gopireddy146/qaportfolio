@@ -18,23 +18,24 @@ The site is also built as a **practice target for test automation**: every eleme
 3. [Editing your portfolio](#editing-your-portfolio)
 4. [Log in](#log-in)
 5. [Resume builder](#resume-builder)
-6. [Tech stack](#tech-stack)
-7. [Project structure](#project-structure)
-8. [Run it locally](#run-it-locally)
-9. [Deploy to GitHub Pages](#deploy-to-github-pages)
-10. [Testing site and live site](#testing-site-and-live-site)
-11. [Courses, Languages and Notes](#courses-languages-and-notes)
-12. [Selling the notes with Instamojo](#selling-the-notes-with-instamojo)
-13. [Drafts](#drafts)
-14. [Links: Find me online](#links-find-me-online)
-15. [Media: photos and videos](#media-photos-and-videos)
-16. [Contact form: how messages reach me](#contact-form-how-messages-reach-me)
-17. [Form rules (validation)](#form-rules-validation)
-18. [Testing guide: locators and sample tests](#testing-guide-locators-and-sample-tests)
-19. [Test scenarios to practise](#test-scenarios-to-practise)
-20. [Customising the content](#customising-the-content)
-21. [Accessibility and browser support](#accessibility-and-browser-support)
-22. [Author](#author)
+6. [AI helpers: resume, study plan, Tell me about yourself](#ai-helpers-resume-study-plan-tell-me-about-yourself)
+7. [Tech stack](#tech-stack)
+8. [Project structure](#project-structure)
+9. [Run it locally](#run-it-locally)
+10. [Deploy to GitHub Pages](#deploy-to-github-pages)
+11. [Testing site and live site](#testing-site-and-live-site)
+12. [Courses, Languages and Notes](#courses-languages-and-notes)
+13. [Selling the notes with Instamojo](#selling-the-notes-with-instamojo)
+14. [Drafts](#drafts)
+15. [Links: Find me online](#links-find-me-online)
+16. [Media: photos and videos](#media-photos-and-videos)
+17. [Contact form: how messages reach me](#contact-form-how-messages-reach-me)
+18. [Form rules (validation)](#form-rules-validation)
+19. [Testing guide: locators and sample tests](#testing-guide-locators-and-sample-tests)
+20. [Test scenarios to practise](#test-scenarios-to-practise)
+21. [Customising the content](#customising-the-content)
+22. [Accessibility and browser support](#accessibility-and-browser-support)
+23. [Author](#author)
 
 ---
 
@@ -164,7 +165,7 @@ No site header or menu: the **QA Portfolio** name on top, an animated 3D charact
 
 ### Accounts and each person's portfolio (Firebase)
 
-Accounts are **Firebase Authentication** (email and password, free) and a **Cloud Firestore** database, project `qaportfolio-ef957`, on the free Spark plan. `js/accounts.js` holds the web config (it only names the project, so it is public on purpose) and everything the pages ask of Firebase. `lib/firebase.js` is the Firebase SDK bundled into one file (rebuild: `esbuild tools/firebase-entry.js --bundle --format=esm --minify`).
+Accounts are **Firebase Authentication** (email and password, free) and a **Cloud Firestore** database, project `qaportfolio-ef957`, on the free Spark plan. `js/firebase-config.js` holds the web config (it only names the project, so it is public on purpose); `js/accounts.js` has everything the pages ask of Firebase. `lib/firebase.js` is the Firebase SDK bundled into one file (rebuild: `esbuild tools/firebase-entry.js --bundle --format=esm --minify`).
 
 | In Firestore | Holds | Who can read / write |
 |---|---|---|
@@ -239,6 +240,53 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 6. **Download PDF** opens the print window with only the resume on A4; choose **Save as PDF**. The PDF has real text (ATS can read it) and the file name is your name and title.
 7. **Copy as text** copies a plain-text version for job-portal forms. **Fill from my portfolio** (press twice) replaces details, summary, skills, experience and projects with your portfolio's.
 8. **My resumes:** open, **Duplicate** and **Delete** (press twice); rename a resume in the editor. Switching the template keeps everything you typed.
+9. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself).
+
+---
+
+## AI helpers: resume, study plan, Tell me about yourself
+
+Three tools use Google's Gemini through **Firebase AI Logic** (Gemini Developer API), which is free on the Spark plan with no billing account. Every tool takes typing or **Speak** (voice typing in English, Telugu or Hindi; Chrome and Edge, also on Android). The AI writes in English and is told never to invent facts: only what the person gave.
+
+| Tool | Where | What it does |
+|---|---|---|
+| **Make it with AI** | Resume builder, editor (login) | **Answer questions** one at a time (name, fresher or experienced, job wanted, phone, email, city, education, skills, projects, work, courses, anything else; Back and Skip), or **Type or say it all** in one box. The AI sends back two versions side by side: **As you gave it** (your words sorted into the resume) and **Written up by AI**. **Use this one** fills the open resume; change anything after. Tips list facts worth adding. |
+| **Study plan** | Menu → Learn → Study plan (`studyplan/`, login) | Say or type what you want to learn; pick time a day, how long, days a week, level and Excel or PDF. You get phases (each with "You're done when …") and a day-by-day table: **revise** (yesterday's topic and an older one) · **learn** · **task** · **Done** tick, with the last day of each week a review day. Time splits 1/6 revise, 1/2 learn, 1/3 task (1 hour = 10 / 30 / 20 min). Ticks and the last plan stay in this browser. **Download Excel** (sheets "Day by day" and "Phases") or **Download PDF** (print window → Save as PDF, plan only). If you asked for Excel, it downloads on its own; the format you asked for comes first. |
+| **Tell me about yourself** | Menu → Career (`intro/`) | Open to read: pick **Fresher** or **Experienced** for the order to say things in (6 steps, an example line for each), a whole sample answer and tips. **Make yours with AI** (login): your details by voice or text, and the job (optional) → two answers, **Short** (about 45–60 s) and **Detailed** (about 90 s), side by side. **Use this one** puts it in a box to edit, **Copy** or **Read it aloud**; it stays in this browser. |
+
+### Switch the AI on (once)
+
+1. [Firebase console](https://console.firebase.google.com/) → project **qaportfolio-ef957** → search **AI Logic** → **Get started**.
+2. Choose **Gemini Developer API** → **Enable** / **Continue**, and pick the existing web app (no new config to paste).
+3. Recommended later: **App Check** with reCAPTCHA so only this site can use the AI quota.
+
+Until it is on, the tools say "The AI helper isn't switched on yet. Please try again later." Other messages cover the free limit, no internet, and a blocked answer.
+
+`js/ai.js` tries models in order (`gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gemini-flash-latest`, `gemini-2.5-flash`), skips one this project can't use, and remembers the one that worked for the session. Answers are JSON that follows a schema, so the pages never have to guess at free text. A long study plan is made in steps (first the phases, then the days of each phase) so it never comes back cut short.
+
+### Locators
+
+| Element | `data-testid` |
+|---|---|
+| Resume: open the AI helper / dialog | `resume-ai-btn` / `resume-ai-dialog` |
+| Tabs | `resume-ai-ask-tab`, `resume-ai-text-tab` |
+| Question, its number, answer box | `resume-ai-question`, `resume-ai-step`, `resume-ai-answer-input` |
+| Back, Skip, Next / Make my resume | `resume-ai-back-btn`, `resume-ai-skip-btn`, `resume-ai-next-btn` |
+| Type it all, Make | `resume-ai-text-input`, `resume-ai-text-btn` |
+| The two versions, Use this one | `resume-ai-mine-preview`, `resume-ai-better-preview`, `resume-ai-use-mine-btn`, `resume-ai-use-better-btn` |
+| Message, busy, tips | `resume-ai-alert`, `resume-ai-busy`, `resume-ai-tips` |
+| Speak, language, its status (any tool) | `<prefix>-mic-btn`, `<prefix>-lang-select`, `<prefix>-mic-status` with prefix `resume-ai-ask`, `resume-ai-text`, `plan`, `intro` |
+| Study plan: request, error, settings | `plan-goal-input`, `plan-goal-error`, `plan-time-select`, `plan-weeks-select`, `plan-days-select`, `plan-level-select`, `plan-format-select` |
+| Make my plan, message, busy | `plan-make-btn`, `plan-alert`, `plan-busy` |
+| The plan | `plan-result`, `plan-result-title`, `plan-meta`, `plan-phases-table`, `plan-day-<n>-row`, `plan-day-<n>-done-checkbox`, `plan-status` |
+| Downloads, new plan | `plan-excel-btn`, `plan-pdf-btn`, `plan-new-btn` |
+| Intro: level | `intro-fresher-radio`, `intro-experienced-radio`, `intro-fresher-panel`, `intro-experienced-panel` |
+| Steps, sample | `intro-fresher-step-<n>`, `intro-experienced-step-<n>`, `intro-fresher-sample-text`, `intro-experienced-sample-text` |
+| Details, job, Make 2 answers | `intro-details-input`, `intro-details-error`, `intro-role-input`, `intro-make-btn` |
+| The two answers | `intro-option-1-card`, `intro-option-1-title`, `intro-option-1-time`, `intro-option-1-text`, `intro-option-1-use-btn` (and `-2-`) |
+| Your answer | `intro-final-input`, `intro-final-count`, `intro-copy-btn`, `intro-read-btn`, `intro-final-status` |
+
+To test without calling Google, mock `**/firebasevertexai.googleapis.com/**:generateContent` and answer by the first line of the prompt (`TASK: resume`, `TASK: plan-outline`, `TASK: plan-days`, `TASK: intro`) with `{"candidates":[{"content":{"parts":[{"text":"<the JSON>"}],"role":"model"},"finishReason":"STOP"}]}`. Speech recognition can be replaced with a small fake class in an init script.
 
 ---
 
@@ -261,10 +309,14 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 ```
 qaportfolio/
 ├── index.html                 The portfolio: the brief home page and every menu page (views)
-├── resume/index.html          The resume builder
+├── resume/index.html          The resume builder (with Make it with AI)
+├── studyplan/index.html       Study plan: AI day-by-day plan, Excel and PDF
+├── intro/index.html           Tell me about yourself: order, samples, two AI answers
 ├── login/index.html           Log in and Sign up, with the 3D character
 ├── login/lib/                 Three.js, used by the character (MIT licence)
 ├── lib/firebase.js            The Firebase SDK (sign-in and database), bundled into one file
+├── lib/firebase-ai.js         The Firebase AI Logic SDK (Gemini), bundled into one file
+├── lib/xlsx.mini.min.js       SheetJS, writes the study plan's Excel file (Apache 2.0)
 ├── firestore.rules            Who can read and write what in the accounts database
 ├── drafts/
 │   ├── index.html             Drafts: the folder browser
@@ -286,6 +338,10 @@ qaportfolio/
 │   ├── drafts_page.py         Writes drafts/index.html
 │   ├── login_page.py          Writes login/index.html
 │   ├── firebase-entry.js      What lib/firebase.js is bundled from
+│   ├── firebase-ai-entry.js   What lib/firebase-ai.js is bundled from
+│   ├── studyplan_page.py      Writes studyplan/index.html
+│   ├── intro_page.py          Writes intro/index.html
+│   ├── ai_html.py             Shared markup for the AI pages: Speak row, page shell
 │   └── drafts_build.py        Copies a notes folder into drafts/
 ├── css/
 │   ├── style.css              Portfolio styles, light/dark theme, responsive layout
@@ -293,13 +349,20 @@ qaportfolio/
 │   ├── resume.css             Resume builder and the printed resume
 │   ├── drafts.css             Drafts
 │   ├── login.css              Log in
+│   ├── aitools.css            The AI helpers: dialog, two-up choices, study plan table
 │   └── code.css               Code colours                                         (generated)
 ├── js/
 │   ├── profile-data.js        Your portfolio content: name, role, photo, skills, experience, projects …
 │   ├── portfolio.js           Home page, menu pages, editing; shows the sample, a shared portfolio or your own
 │   ├── auth.js                The login state and what needs a login (in every page's <head>)
 │   ├── menu.js                The Menu panel (every page)
+│   ├── firebase-config.js     The Firebase web config (public on purpose), shared by accounts and AI
 │   ├── accounts.js            Accounts: sign up, log in, forgot password/username, each person's portfolio (Firebase)
+│   ├── ai.js                  The AI helper: askJSON(task, prompt, schema), model fallback, plain error messages
+│   ├── voice.js               Speak: voice typing into a text box
+│   ├── resume-ai.js           Resume: Make it with AI
+│   ├── studyplan.js           Study plan
+│   ├── intro.js               Tell me about yourself
 │   ├── login.js               Log in, Sign up and the Forgot pop-ups
 │   ├── login-character.js     The 3D character on the Log in page
 │   ├── main.js                Links section, contact form, back-to-top

@@ -673,6 +673,37 @@
     setTimeout(restore, 1000);
   });
 
+  /* ---------- For "Make it with AI" (js/resume-ai.js) ---------- */
+  window.resumeBuilder = {
+    current: () => current,
+    setStatus: msg => current && setStatus(msg),
+    // Put details into the open resume: filled fields replace, empty ones keep what's there
+    apply(src) {
+      if (!current || !src) return false;
+      const d = current.data;
+      const t = v => (typeof v === 'string' ? v.trim() : '');
+      const lines = v => t(v).split('\n').map(x => x.replace(/^\s*(?:[-•*▪●]|\d+[.)])\s*/, '').trim()).filter(Boolean).join('\n');
+      for (const k of Object.keys(d.personal)) if (t(src.personal?.[k])) d.personal[k] = t(src.personal[k]);
+      if (t(src.summary)) d.summary = t(src.summary);
+      for (const k of ['skills', 'experience', 'projects', 'education', 'certifications']) {
+        const list = (Array.isArray(src[k]) ? src[k] : []).filter(x => x && Object.values(x).some(v => t(v)));
+        if (!list.length) continue;
+        d[k] = list.map(x => {
+          const item = { ...SCHEMA[k].blank };
+          for (const f of Object.keys(item)) {
+            if (typeof item[f] === 'boolean') item[f] = !!x[f];
+            else item[f] = f === 'bullets' ? lines(x[f]) : t(x[f]);
+          }
+          return item;
+        });
+      }
+      if (t(src.achievements)) d.achievements = lines(src.achievements);
+      if (t(src.languages)) d.languages = t(src.languages);
+      changed(true);
+      return true;
+    },
+  };
+
   /* ---------- Start ---------- */
   renderList();
   route(false);

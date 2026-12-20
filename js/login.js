@@ -336,6 +336,8 @@
       : /\/notes\/[^/]+\.html/.test(next) ? 'open these notes'
       : /\/drafts\//.test(next) ? 'open Drafts'
       : /\/resume\//.test(next) ? 'make a resume'
+      : /\/studyplan\//.test(next) ? 'make a study plan'
+      : /\/intro\//.test(next) ? 'make your “Tell me about yourself” answer'
       : /#media$/.test(next) ? 'add media'
       : /#links$/.test(next) ? 'add a link'
       : /#contact$/.test(next) ? 'send a message' : 'continue';

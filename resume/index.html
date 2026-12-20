@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/resume.css">
+  <link rel="stylesheet" href="../css/aitools.css">
   <script src="../js/auth.js"></script>
 </head>
 <body id="page-body" data-testid="page-body" data-screen="list" data-pane="edit">
@@ -37,7 +38,7 @@
       <p id="site-menu-title" data-testid="site-menu-title" class="drawertitle">Menu</p>
       <button type="button" id="site-menu-close-btn" data-testid="site-menu-close-btn" class="x" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     </div>
-    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume" aria-current="page">Resume builder</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
+    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume" aria-current="page">Resume builder</a></li><li><a href="../intro/" id="nav-intro-link" data-testid="nav-intro-link" data-view="intro">Tell me about yourself</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../studyplan/" id="nav-studyplan-link" data-testid="nav-studyplan-link" data-view="studyplan">Study plan</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
   </dialog>
   <main id="main-content" data-testid="main-content">
 
@@ -108,6 +109,7 @@
             <select id="resume-template-select" data-testid="resume-template-select" name="resumeTemplate"></select>
           </div>
           <div class="edbtns">
+            <button type="button" id="resume-ai-btn" data-needs-login="" data-testid="resume-ai-btn" class="btn solid small" aria-haspopup="dialog" aria-controls="resume-ai-dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></svg><span>Make it with AI</span></button>
             <button type="button" id="resume-fill-btn" data-needs-login="" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
             <button type="button" id="resume-copy-btn" data-needs-login="" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
             <button type="button" id="resume-pdf-btn" data-needs-login="" data-testid="resume-pdf-btn" class="btn solid small"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download PDF</span></button>
@@ -151,6 +153,77 @@
     </section>
   </main>
 
+  <!-- ========== Make it with AI ========== -->
+  <dialog id="resume-ai-dialog" data-testid="resume-ai-dialog" class="aidialog aitools" aria-labelledby="resume-ai-title">
+    <div class="aihead">
+      <h2 id="resume-ai-title" data-testid="resume-ai-title">Make my resume with AI</h2>
+      <button type="button" class="x" id="resume-ai-close-btn" data-testid="resume-ai-close-btn" aria-label="Close">×</button>
+    </div>
+    <div class="aibody">
+      <div class="aitabs" role="tablist" aria-label="How to give your details">
+        <button type="button" role="tab" id="resume-ai-ask-tab" data-testid="resume-ai-ask-tab" aria-selected="true" aria-controls="resume-ai-ask-panel">Answer questions</button>
+        <button type="button" role="tab" id="resume-ai-text-tab" data-testid="resume-ai-text-tab" aria-selected="false" aria-controls="resume-ai-text-panel" tabindex="-1">Type or say it all</button>
+      </div>
+
+      <section id="resume-ai-ask-panel" data-testid="resume-ai-ask-panel" role="tabpanel" aria-labelledby="resume-ai-ask-tab">
+        <p class="aistep" id="resume-ai-step" data-testid="resume-ai-step">Question 1 of 12</p>
+        <label class="aiq" for="resume-ai-answer-input" id="resume-ai-question" data-testid="resume-ai-question"></label>
+        <p class="hint" id="resume-ai-question-hint" data-testid="resume-ai-question-hint"></p>
+        <textarea id="resume-ai-answer-input" data-testid="resume-ai-answer-input" rows="3" maxlength="3000" aria-describedby="resume-ai-question-hint"></textarea>
+        <div class="microw">
+            <button type="button" class="micbtn" id="resume-ai-ask-mic-btn" data-testid="resume-ai-ask-mic-btn" aria-pressed="false" aria-controls="resume-ai-answer-input"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Speak</span></button>
+            <select id="resume-ai-ask-lang-select" data-testid="resume-ai-ask-lang-select" aria-label="Language you speak in">
+              <option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option>
+            </select>
+            <p class="micnote" id="resume-ai-ask-mic-status" data-testid="resume-ai-ask-mic-status" role="status" aria-live="polite"></p>
+          </div>
+        <div class="aiactions">
+          <button type="button" id="resume-ai-back-btn" data-testid="resume-ai-back-btn" class="btn line small">Back</button>
+          <span class="grow"></span>
+          <button type="button" id="resume-ai-skip-btn" data-testid="resume-ai-skip-btn" class="btn line small">Skip</button>
+          <button type="button" id="resume-ai-next-btn" data-testid="resume-ai-next-btn" class="btn solid small">Next</button>
+        </div>
+      </section>
+
+      <section id="resume-ai-text-panel" data-testid="resume-ai-text-panel" role="tabpanel" aria-labelledby="resume-ai-text-tab" hidden>
+        <label class="aiq" for="resume-ai-text-input">Tell us about you, in your own words</label>
+        <p class="hint" id="resume-ai-text-hint">Your name, phone, email, city, the job you want, education, skills, projects, any work experience, courses. Type it, paste it, or press Speak and say it.</p>
+        <textarea id="resume-ai-text-input" data-testid="resume-ai-text-input" rows="8" maxlength="6000" aria-describedby="resume-ai-text-hint"></textarea>
+        <div class="microw">
+            <button type="button" class="micbtn" id="resume-ai-text-mic-btn" data-testid="resume-ai-text-mic-btn" aria-pressed="false" aria-controls="resume-ai-text-input"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Speak</span></button>
+            <select id="resume-ai-text-lang-select" data-testid="resume-ai-text-lang-select" aria-label="Language you speak in">
+              <option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option>
+            </select>
+            <p class="micnote" id="resume-ai-text-mic-status" data-testid="resume-ai-text-mic-status" role="status" aria-live="polite"></p>
+          </div>
+        <div class="aiactions"><span class="grow"></span>
+          <button type="button" id="resume-ai-text-btn" data-testid="resume-ai-text-btn" class="btn solid small">Make my resume</button>
+        </div>
+      </section>
+
+      <div class="alert" id="resume-ai-alert" data-testid="resume-ai-alert" role="alert" hidden></div>
+      <div class="aibusy" id="resume-ai-busy" data-testid="resume-ai-busy" role="status" hidden>Writing your resume… this takes a few seconds.</div>
+
+      <section id="resume-ai-result" data-testid="resume-ai-result" aria-labelledby="resume-ai-result-title" hidden>
+        <h3 id="resume-ai-result-title" class="aiq">Choose the one you like</h3>
+        <p class="hint">Left: your own words, just sorted into the resume. Right: the same facts, written up by AI. You can change anything after choosing.</p>
+        <div class="compare">
+          <article class="choice" id="resume-ai-mine-card" data-testid="resume-ai-mine-card" aria-labelledby="resume-ai-mine-title">
+            <span class="aitag">Your words</span><h4 id="resume-ai-mine-title">As you gave it</h4>
+            <div class="body" id="resume-ai-mine-preview" data-testid="resume-ai-mine-preview"></div>
+            <button type="button" id="resume-ai-use-mine-btn" data-testid="resume-ai-use-mine-btn" class="btn line small">Use this one</button>
+          </article>
+          <article class="choice" id="resume-ai-better-card" data-testid="resume-ai-better-card" aria-labelledby="resume-ai-better-title">
+            <span class="aitag">AI</span><h4 id="resume-ai-better-title">Written up by AI</h4>
+            <div class="body" id="resume-ai-better-preview" data-testid="resume-ai-better-preview"></div>
+            <button type="button" id="resume-ai-use-better-btn" data-testid="resume-ai-use-better-btn" class="btn solid small">Use this one</button>
+          </article>
+        </div>
+        <ul class="tips" id="resume-ai-tips" data-testid="resume-ai-tips" aria-label="To make it stronger"></ul>
+      </section>
+    </div>
+  </dialog>
+
   <footer id="site-footer" data-testid="site-footer" class="band dark foot">
     <div class="wrap footrow">
       <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Resume builder</p>
@@ -165,5 +238,7 @@
   <script src="../js/menu.js"></script>
   <script src="../js/resume-templates.js"></script>
   <script src="../js/resume.js"></script>
+  <script src="../js/voice.js"></script>
+  <script type="module" src="../js/resume-ai.js"></script>
 </body>
 </html>

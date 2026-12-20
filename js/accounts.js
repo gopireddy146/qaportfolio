@@ -8,18 +8,11 @@
      users/{uid}           { name, username, email, createdAt }   only that person
      portfolios/{uid}      { profile, username, updatedAt }       anyone can read (the share link),
                                                                   only that person can change it
-   The web config below only names the project; it is public on purpose.
+   The web config (js/firebase-config.js) only names the project; it is public on purpose.
    ============================================================ */
 import * as fb from '../lib/firebase.js';
+import { FIREBASE_CONFIG as CONFIG } from './firebase-config.js';
 
-const CONFIG = {
-  apiKey: 'AIzaSyAKsdZOXqyVAi583trEeGKtvbAU9tFByNI',
-  authDomain: 'qaportfolio-ef957.firebaseapp.com',
-  projectId: 'qaportfolio-ef957',
-  storageBucket: 'qaportfolio-ef957.firebasestorage.app',
-  messagingSenderId: '634436500177',
-  appId: '1:634436500177:web:5c5d0a1081fd6e286563f0',
-};
 
 const app = fb.initializeApp(CONFIG);
 const auth = fb.getAuth(app);
