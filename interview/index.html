@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock interview · QA Portfolio</title>
+  <meta name="description" content="Practise interview questions with AI: answer by voice or text, get marks and feedback, and track your progress by topic.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/aitools.css">
+  <script src="../js/auth.js" data-gate></script>
+</head>
+<body id="page-body" data-testid="page-body" class="aipage">
+  <a href="#main-content" id="skip-link" data-testid="skip-link" class="skip">Skip to main content</a>
+  <header id="site-header" data-testid="site-header" class="head">
+    <nav id="main-nav" data-testid="main-nav" class="nav wrap" aria-label="Main">
+      <a href="../index.html#home" id="nav-logo-link" data-testid="nav-logo-link" class="logo" aria-label="Home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#e8251a"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="nav-logo-text" data-testid="nav-logo-text">QA Portfolio</span>
+      </a>
+      <div class="navright">
+        <a href="../index.html#contact" id="nav-contact-btn" data-testid="nav-contact-btn" class="btn solid navcta">Contact me</a>
+        <a href="../login/" id="nav-login-btn" data-testid="nav-login-btn" class="btn small navlogin guest-only" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log in</span></a>
+        <button type="button" id="nav-logout-btn-head" data-testid="nav-logout-btn-head" class="btn small navlogin owner-only" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Log out</span></button>
+        <button type="button" id="nav-menu-toggle-btn" data-testid="nav-menu-toggle-btn" class="menubtn"
+                aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu-dialog">
+          <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="mlabel">Menu</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <dialog id="site-menu-dialog" data-testid="site-menu-dialog" class="drawer" aria-labelledby="site-menu-title">
+    <div class="drawerhead">
+      <p id="site-menu-title" data-testid="site-menu-title" class="drawertitle">Menu</p>
+      <button type="button" id="site-menu-close-btn" data-testid="site-menu-close-btn" class="x" aria-label="Close menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <nav id="site-menu-nav" data-testid="site-menu-nav" aria-label="Site"><p class="mgroup" id="menu-group-portfolio-text">Portfolio</p><ul class="mlist" aria-labelledby="menu-group-portfolio-text"><li><a href="../index.html#home" id="nav-home-link" data-testid="nav-home-link" data-view="home">Home</a></li><li><a href="../index.html#about" id="nav-about-link" data-testid="nav-about-link" data-view="about">About</a></li><li><a href="../index.html#skills" id="nav-skills-link" data-testid="nav-skills-link" data-view="skills">Skills</a></li><li><a href="../index.html#experience" id="nav-experience-link" data-testid="nav-experience-link" data-view="experience">Experience</a></li><li><a href="../index.html#projects" id="nav-projects-link" data-testid="nav-projects-link" data-view="projects">Projects</a></li><li><a href="../index.html#contact" id="nav-contact-link" data-testid="nav-contact-link" data-view="contact">Contact</a></li></ul><p class="mgroup" id="menu-group-career-text">Career</p><ul class="mlist" aria-labelledby="menu-group-career-text"><li><a href="../resume/" id="nav-resume-link" data-testid="nav-resume-link" data-view="resume">Resume builder</a></li><li><a href="../intro/" id="nav-intro-link" data-testid="nav-intro-link" data-view="intro">Tell me about yourself</a></li><li><a href="../interview/" id="nav-interview-link" data-testid="nav-interview-link" data-view="interview" aria-current="page">Mock interview</a></li></ul><p class="mgroup" id="menu-group-learn-text">Learn</p><ul class="mlist" aria-labelledby="menu-group-learn-text"><li><a href="../courses/" id="nav-courses-link" data-testid="nav-courses-link" data-view="courses">Courses</a></li><li><a href="../studyplan/" id="nav-studyplan-link" data-testid="nav-studyplan-link" data-view="studyplan">Study plan</a></li><li><a href="../languages/" id="nav-languages-link" data-testid="nav-languages-link" data-view="languages">Languages</a></li><li><a href="../notes/" id="nav-notes-link" data-testid="nav-notes-link" data-view="notes">Notes</a></li></ul><p class="mgroup" id="menu-group-more-text">More</p><ul class="mlist" aria-labelledby="menu-group-more-text"><li><a href="../index.html#media" id="nav-media-link" data-testid="nav-media-link" data-view="media">Media</a></li><li><a href="../index.html#links" id="nav-links-link" data-testid="nav-links-link" data-view="links">Links</a></li><li><a href="../drafts/" id="nav-drafts-link" data-testid="nav-drafts-link" data-view="drafts">Drafts</a></li></ul><ul class="mlist medit"><li class="guest-only"><a href="../login/" id="nav-login-link" data-testid="nav-login-link" data-view="login" data-login-link><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log in</a></li><li><a href="../index.html#edit" id="nav-edit-link" data-testid="nav-edit-link" data-view="edit"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Edit portfolio</a></li><li class="owner-only"><button type="button" class="mlink" id="nav-logout-btn" data-testid="nav-logout-btn" data-logout><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Log out</button></li></ul></nav>
+  </dialog>
+  <main id="main-content" data-testid="main-content">
+    <section class="band" aria-labelledby="iv-title" id="iv-setup">
+      <div class="wrap">
+        <p class="eyebrow">Career</p>
+        <h1 id="iv-title" data-testid="iv-title">Mock interview</h1>
+        <p class="lead">The AI asks interview questions one by one. Answer by typing or speaking, then get marks for each answer, what was missing, and a better answer to learn from. Every attempt is saved, so you can see your score go up and which topics need more work.</p>
+        <form id="iv-form" data-testid="iv-form" class="aicard" novalidate aria-labelledby="iv-title">
+          <div class="alert" id="iv-alert" data-testid="iv-alert" role="alert" hidden></div>
+          <div class="aigrid">
+          <div class="field">
+            <label for="iv-subject-select">Interview on</label>
+            <select id="iv-subject-select" data-testid="iv-subject-select"><option value="Manual testing">Manual testing</option><option value="Selenium with Java">Selenium with Java</option><option value="Playwright with TypeScript">Playwright with TypeScript</option><option value="API testing">API testing</option><option value="SQL for testers">SQL for testers</option><option value="Python for testers">Python for testers</option><option value="Agile, Scrum and JIRA">Agile, Scrum and JIRA</option><option value="HR and behaviour questions">HR and behaviour questions</option><option value="Mixed: a full QA interview">Mixed: a full QA interview</option></select>
+          </div>
+          <div class="field">
+            <label for="iv-level-select">Your level</label>
+            <select id="iv-level-select" data-testid="iv-level-select"><option value="Fresher">Fresher</option><option value="1 to 3 years">1 to 3 years</option><option value="3 or more years">3 or more years</option></select>
+          </div>
+          <div class="field">
+            <label for="iv-count-select">Questions</label>
+            <select id="iv-count-select" data-testid="iv-count-select"><option value="5" selected>5 questions</option><option value="8">8 questions</option><option value="10">10 questions</option></select>
+          </div>
+          <div class="field">
+            <label for="iv-feedback-lang-select">Feedback in</label>
+            <select id="iv-feedback-lang-select" data-testid="iv-feedback-lang-select"><option value="English">English</option><option value="Telugu">తెలుగు (Telugu)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Tamil">தமிழ் (Tamil)</option></select>
+          </div>
+          </div>
+          <p class="hint" id="iv-focus-note" data-testid="iv-focus-note" hidden></p>
+          <div class="aiactions">
+            <button type="button" id="iv-resume-btn" data-testid="iv-resume-btn" class="btn line" hidden>Carry on with my unfinished interview</button>
+            <span class="grow"></span>
+            <button type="submit" id="iv-start-btn" data-testid="iv-start-btn" class="btn solid"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" fill="currentColor"/></svg><span>Start the interview</span></button>
+          </div>
+          <div class="aibusy" id="iv-busy" data-testid="iv-busy" role="status" hidden></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="iv-question" id="iv-run" data-testid="iv-run" hidden>
+      <div class="wrap">
+        <div class="aicard ivcard">
+          <div class="ivtop">
+            <p class="aistep" id="iv-progress" data-testid="iv-progress"></p>
+            <span class="aitag" id="iv-q-topic" data-testid="iv-q-topic"></span>
+          </div>
+          <div class="ivbar" aria-hidden="true"><span id="iv-bar"></span></div>
+          <h2 id="iv-question" data-testid="iv-question" tabindex="-1"></h2>
+          <div><button type="button" id="iv-listen-btn" data-testid="iv-listen-btn" class="btn line small" aria-pressed="false">Listen to the question</button></div>
+          <div class="field">
+            <label for="iv-answer-input">Your answer</label>
+            <p class="hint" id="iv-answer-hint">Answer as you would in the interview, in English if you can. You can also type or speak in Telugu, Hindi or Tamil.</p>
+            <textarea id="iv-answer-input" data-testid="iv-answer-input" rows="7" maxlength="4000" aria-describedby="iv-answer-hint"></textarea>
+          </div>
+          <div class="microw">
+            <button type="button" class="micbtn" id="iv-mic-btn" data-testid="iv-mic-btn" aria-pressed="false" aria-controls="iv-answer-input"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Speak</span></button>
+            <select id="iv-lang-select" data-testid="iv-lang-select" aria-label="Language you speak in">
+              <option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option><option value="ta-IN">தமிழ் (Tamil)</option>
+            </select>
+            <p class="micnote" id="iv-mic-status" data-testid="iv-mic-status" role="status" aria-live="polite"></p>
+          </div>
+          <div class="alert" id="iv-run-alert" data-testid="iv-run-alert" role="alert" hidden></div>
+          <div class="aiactions">
+            <button type="button" id="iv-quit-btn" data-testid="iv-quit-btn" class="btn line">Stop interview</button>
+            <span class="grow"></span>
+            <button type="button" id="iv-skip-btn" data-testid="iv-skip-btn" class="btn line">Skip</button>
+            <button type="button" id="iv-next-btn" data-testid="iv-next-btn" class="btn solid">Next question</button>
+          </div>
+          <div class="aibusy" id="iv-run-busy" data-testid="iv-run-busy" role="status" hidden>Marking your answers…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="iv-report-title" id="iv-report" data-testid="iv-report" hidden>
+      <div class="wrap">
+        <div class="aicard">
+          <p class="eyebrow" id="iv-report-kicker" data-testid="iv-report-kicker"></p>
+          <h2 id="iv-report-title" data-testid="iv-report-title" tabindex="-1">Your score</h2>
+          <div class="ivscore">
+            <p class="ivbig"><b id="iv-score" data-testid="iv-score"></b><span>/100</span></p>
+            <div>
+              <p class="ivverdict" id="iv-verdict" data-testid="iv-verdict"></p>
+              <p id="iv-compare" data-testid="iv-compare"></p>
+            </div>
+          </div>
+          <p id="iv-summary" data-testid="iv-summary"></p>
+          <div class="ivcols">
+            <div><h3>Strong topics</h3><ul class="ivtags" id="iv-strong-list" data-testid="iv-strong-list"></ul></div>
+            <div><h3>Needs work</h3><ul class="ivtags weak" id="iv-weak-list" data-testid="iv-weak-list"></ul></div>
+          </div>
+          <h3>What to do next</h3>
+          <ul class="tips" id="iv-improve-list" data-testid="iv-improve-list"></ul>
+          <h3>Each answer</h3>
+          <div id="iv-answers-list" data-testid="iv-answers-list" class="ivanswers"></div>
+          <div class="aiactions">
+            <button type="button" id="iv-again-btn" data-testid="iv-again-btn" class="btn solid">New interview, same topic</button>
+            <button type="button" id="iv-weak-btn" data-testid="iv-weak-btn" class="btn line">Practise my weak topics</button>
+            <a href="#iv-history" id="iv-progress-link" data-testid="iv-progress-link" class="btn line">See my progress</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-labelledby="iv-history-title" id="iv-history" data-testid="iv-history">
+      <div class="wrap">
+        <h2 id="iv-history-title">My progress</h2>
+        <p class="lead" id="iv-history-empty" data-testid="iv-history-empty">Your interviews will show here, with your scores over time and the topics you are strong and weak in. They are saved in this browser.</p>
+        <div id="iv-history-body" hidden>
+          <p class="ivtrend" id="iv-trend" data-testid="iv-trend"></p>
+          <div class="ivchart" id="iv-chart" data-testid="iv-chart"></div>
+          <h3 class="planh">Every interview</h3>
+          <div class="tablewrap"><table class="plantable ivtable" id="iv-history-table" data-testid="iv-history-table">
+            <thead><tr><th scope="col">Date</th><th scope="col">Interview on</th><th scope="col">Level</th><th scope="col">Score</th><th scope="col">Change</th><th scope="col"><span class="sr">Report</span></th></tr></thead><tbody></tbody>
+          </table></div>
+          <h3 class="planh">By topic, across all interviews</h3>
+          <div class="tablewrap"><table class="plantable ivtable" id="iv-topics-table" data-testid="iv-topics-table">
+            <thead><tr><th scope="col">Topic</th><th scope="col">Questions</th><th scope="col">Average</th><th scope="col">How you are doing</th></tr></thead><tbody></tbody>
+          </table></div>
+          <div class="aiactions"><span class="grow"></span><button type="button" id="iv-clear-btn" data-testid="iv-clear-btn" class="btn line small">Delete my interview history</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer" data-testid="site-footer" class="band dark foot">
+    <div class="wrap footrow">
+      <p id="footer-copyright-text" data-testid="footer-copyright-text">© 2026 <span id="footer-name-text" data-testid="footer-name-text">QA Portfolio</span> · Mock interview</p>
+      <ul id="footer-links-list" data-testid="footer-links-list" class="footlinks">
+        <li><a href="../index.html" id="footer-home-link" data-testid="footer-home-link">Portfolio</a></li>
+        <li><a href="../resume/" id="footer-resume-link" data-testid="footer-resume-link">Resume builder</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script src="../js/profile-data.js"></script>
+  <script src="../js/menu.js"></script>
+  <script src="../js/voice.js"></script>
+  <script type="module" src="../js/interview.js"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@ def mic_row(prefix, target):
     return f'''<div class="microw">
             <button type="button" class="micbtn" id="{prefix}-mic-btn" data-testid="{prefix}-mic-btn" aria-pressed="false" aria-controls="{target}">{MIC}<span>Speak</span></button>
             <select id="{prefix}-lang-select" data-testid="{prefix}-lang-select" aria-label="Language you speak in">
-              <option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option>
+              <option value="en-IN">English</option><option value="te-IN">తెలుగు (Telugu)</option><option value="hi-IN">हिन्दी (Hindi)</option><option value="ta-IN">தமிழ் (Tamil)</option>
             </select>
             <p class="micnote" id="{prefix}-mic-status" data-testid="{prefix}-mic-status" role="status" aria-live="polite"></p>
           </div>'''
@@ -53,3 +53,45 @@ def page(*, title, desc, active, body, scripts, gate=False, robots='noindex'):
 </body>
 </html>
 '''
+
+
+ANSWER_LANGS = ('<option value="auto">The language I ask in</option><option value="English">English</option>'
+                '<option value="Telugu">తెలుగు (Telugu)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Tamil">தமிழ் (Tamil)</option>')
+
+
+def ask_panel():
+    """Ask AI on lesson pages: a button that stays in the corner, and a panel beside the lesson."""
+    return f'''  <button type="button" id="ask-ai-fab" data-testid="ask-ai-fab" class="askfab" aria-haspopup="dialog" aria-controls="ask-ai-panel" data-needs-login="">{SPARK}<span id="ask-ai-fab-text">Ask AI</span></button>
+  <dialog id="ask-ai-panel" data-testid="ask-ai-panel" class="askpanel" aria-labelledby="ask-ai-title">
+    <div class="askhead">
+      <h2 id="ask-ai-title" data-testid="ask-ai-title">{SPARK}Ask AI</h2>
+      <button type="button" id="ask-ai-new-btn" data-testid="ask-ai-new-btn" class="btn line small" hidden>New chat</button>
+      <button type="button" class="x" id="ask-ai-close-btn" data-testid="ask-ai-close-btn" aria-label="Close Ask AI">×</button>
+    </div>
+    <div class="askset">
+      <label for="ask-ai-answer-lang-select">Answer in</label>
+      <select id="ask-ai-answer-lang-select" data-testid="ask-ai-answer-lang-select">{ANSWER_LANGS}</select>
+    </div>
+    <div id="ask-ai-thread" data-testid="ask-ai-thread" class="askthread" role="log" aria-live="polite" aria-label="Questions and answers" tabindex="0">
+      <p class="askhello" id="ask-ai-hello" data-testid="ask-ai-hello">Stuck on something in this lesson? Ask in English, తెలుగు, हिन्दी or தமிழ். Select words in the lesson, or press <b>Explain</b> on a code example, to ask about just that part.</p>
+    </div>
+    <div class="alert" id="ask-ai-alert" data-testid="ask-ai-alert" role="alert" hidden></div>
+    <div class="aibusy" id="ask-ai-busy" data-testid="ask-ai-busy" role="status" hidden>Thinking…</div>
+    <form class="askform" id="ask-ai-form" data-testid="ask-ai-form" novalidate>
+      <div class="askctx" id="ask-ai-context" data-testid="ask-ai-context" hidden>
+        <span><b>About:</b> <span id="ask-ai-context-text" data-testid="ask-ai-context-text"></span></span>
+        <button type="button" id="ask-ai-context-remove-btn" data-testid="ask-ai-context-remove-btn" aria-label="Ask about the whole lesson instead">×</button>
+      </div>
+      <div class="askchips" role="group" aria-label="Quick questions">
+        <button type="button" class="askchip" id="ask-ai-simple-chip" data-testid="ask-ai-simple-chip" data-ask="Explain this in simple words, with a small example.">Explain simply</button>
+        <button type="button" class="askchip" id="ask-ai-example-chip" data-testid="ask-ai-example-chip" data-ask="Give me a real-life example of this from a software project.">Real-life example</button>
+        <button type="button" class="askchip" id="ask-ai-quiz-chip" data-testid="ask-ai-quiz-chip" data-ask="Ask me 3 short questions to check that I understood this. Ask them one by one and wait for my answer each time.">Quiz me</button>
+      </div>
+      <label for="ask-ai-input" class="sr">Your question</label>
+      <textarea id="ask-ai-input" data-testid="ask-ai-input" rows="2" maxlength="1500" placeholder="Your question, e.g. what is the difference between a bug and a defect?"></textarea>
+      <div class="askrow">
+        {mic_row('ask-ai', 'ask-ai-input')}
+        <button type="submit" id="ask-ai-send-btn" data-testid="ask-ai-send-btn" class="btn solid small">Ask</button>
+      </div>
+    </form>
+  </dialog>'''

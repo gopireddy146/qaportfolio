@@ -4,7 +4,8 @@
    "Tell me about yourself".
 
    askJSON(task, prompt, schema) asks the model for JSON that follows the
-   schema and returns it parsed. Models are tried in order; one that this
+   schema and returns it parsed; askText(task, turns) asks for plain text
+   (Ask AI in the lessons). Models are tried in order; one that this
    project can't use is skipped. Errors come back as plain sentences.
 
    Switch it on once in the Firebase console: AI Logic → Get started →
@@ -74,4 +75,29 @@ export async function askJSON(task, prompt, schema, opts = {}) {
   throw last instanceof SyntaxError ? new AIHelperError('The AI helper sent back an answer it couldn’t finish. Try again.', 'parse') : friendly(last);
 }
 
-window.QAAI = { askJSON, Schema, AIHelperError };
+/**
+ * Ask for plain text (an explanation, a chat reply). turns: [{ role: 'user' | 'model', text }], oldest first,
+ * ending with the user's question. The first turn carries the task name. opts as for askJSON.
+ */
+export async function askText(task, turns, opts = {}) {
+  const contents = turns.map((t, i) => ({ role: t.role, parts: [{ text: i === 0 ? `TASK: ${task}\n\n${t.text}` : t.text }] }));
+  const order = workingModel ? [workingModel, ...MODELS.filter(m => m !== workingModel)] : MODELS;
+  let last;
+  for (const model of order) {
+    const m = getGenerativeModel(ai, { model, systemInstruction: opts.system, generationConfig: { temperature: opts.temperature ?? 0.6 } });
+    try {
+      const res = await m.generateContent({ contents });
+      const out = res.response.text().trim();
+      if (!out) throw new AIHelperError('The AI helper sent back an empty answer. Try again.', 'empty');
+      if (workingModel !== model) { workingModel = model; try { sessionStorage.setItem('qa-ai-model', model); } catch { /* fine */ } }
+      return out;
+    } catch (e) {
+      last = e;
+      if (modelMissing(e)) continue;
+      throw friendly(e);
+    }
+  }
+  throw friendly(last);
+}
+
+window.QAAI = { askJSON, askText, Schema, AIHelperError };

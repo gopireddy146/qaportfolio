@@ -29,6 +29,7 @@ Markdown extras:
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from menu_html import header
+from ai_html import ask_panel
 import html
 import json
 import re
@@ -75,7 +76,7 @@ def render_md(text):
     return body, md.toc_tokens
 
 
-def page(*, title, desc, body, depth, active, search, gate=False):
+def page(*, title, desc, body, depth, active, search, gate=False, ask=False):
     p = '../' * depth
     return f'''<!DOCTYPE html>
 <html lang="en">
@@ -90,7 +91,8 @@ def page(*, title, desc, body, depth, active, search, gate=False):
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="{p}css/style.css">
   <link rel="stylesheet" href="{p}css/learn.css">
-  <link rel="stylesheet" href="{p}css/code.css">
+  <link rel="stylesheet" href="{p}css/code.css">{f'''
+  <link rel="stylesheet" href="{p}css/aitools.css">''' if ask else ''}
   <script src="{p}js/auth.js"{' data-gate' if gate else ''}></script>
 </head>
 <body id="page-body" data-testid="page-body" data-section="{active}">
@@ -112,7 +114,10 @@ def page(*, title, desc, body, depth, active, search, gate=False):
   <script src="{p}js/profile-data.js"></script>
   <script src="{p}js/menu.js"></script>
   <script src="{p}js/payment-links.js"></script>
-  <script src="{p}js/learn.js"></script>
+  <script src="{p}js/learn.js"></script>{f'''
+{ask_panel()}
+  <script src="{p}js/voice.js"></script>
+  <script type="module" src="{p}js/askai.js"></script>''' if ask else ''}
 </body>
 </html>
 '''
@@ -425,7 +430,7 @@ def write_lessons(t, mods, kind, label, planned=False):
   </article>
 </div>'''
         write(f'{kind}/{t["slug"]}/{m["slug"]}.html',
-              page(title=f'{m["title"]} · {t["title"]}', desc=m.get('summary', ''), body=body, depth=2, active=kind, gate=True,
+              page(title=f'{m["title"]} · {t["title"]}', desc=m.get('summary', ''), body=body, depth=2, active=kind, gate=True, ask=True,
                    search=f'Module {m["n"]} of the free {t["title"]} course: {m["title"]}. {m.get("summary", "")}'))
 
 

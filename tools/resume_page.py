@@ -136,6 +136,29 @@ html = f'''<!DOCTYPE html>
             <div id="resume-match-found" data-testid="resume-match-found" class="kwrow"></div>
             <div id="resume-match-missing" data-testid="resume-match-missing" class="kwrow"></div>
             <p class="hint">Add a missing skill only if you really have it: recruiters check.</p>
+            <div class="jdai">
+              <button type="button" id="resume-jd-ai-btn" data-testid="resume-jd-ai-btn" class="btn solid small" data-needs-login="">{SPARK}<span>Check with AI</span></button>
+              <p class="hint" id="resume-jd-ai-hint">The AI reads the whole job post and your resume, scores the match, lists missing skills and writes a summary for this job from what is already in your resume.</p>
+              <div class="alert" id="resume-jd-ai-alert" data-testid="resume-jd-ai-alert" role="alert" hidden></div>
+              <div class="aibusy" id="resume-jd-ai-busy" data-testid="resume-jd-ai-busy" role="status" hidden>Comparing your resume with the job…</div>
+              <div id="resume-jd-ai-result" data-testid="resume-jd-ai-result" class="jdresult" hidden>
+                <p class="jdscore"><b id="resume-jd-ai-score" data-testid="resume-jd-ai-score"></b> <span id="resume-jd-ai-verdict" data-testid="resume-jd-ai-verdict"></span></p>
+                <div id="resume-jd-ai-have" data-testid="resume-jd-ai-have" class="kwrow"></div>
+                <fieldset id="resume-jd-ai-missing" data-testid="resume-jd-ai-missing" class="jdmissing">
+                  <legend>Missing from your resume: tick only the ones you really know</legend>
+                  <div id="resume-jd-ai-missing-list" class="jdticks"></div>
+                  <button type="button" id="resume-jd-ai-add-btn" data-testid="resume-jd-ai-add-btn" class="btn line small" disabled>Add ticked skills to my resume</button>
+                </fieldset>
+                <div class="jdsummary">
+                  <p><b>A summary for this job</b> (only facts already in your resume)</p>
+                  <p id="resume-jd-ai-summary" data-testid="resume-jd-ai-summary"></p>
+                  <button type="button" id="resume-jd-ai-use-summary-btn" data-testid="resume-jd-ai-use-summary-btn" class="btn line small">Use this summary</button>
+                </div>
+                <p><b>Also change</b></p>
+                <ul class="tips" id="resume-jd-ai-tips" data-testid="resume-jd-ai-tips"></ul>
+                <p class="hint" id="resume-jd-ai-status" data-testid="resume-jd-ai-status" role="status" aria-live="polite"></p>
+              </div>
+            </div>
           </div>
         </div>
       </div>

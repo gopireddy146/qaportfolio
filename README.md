@@ -18,7 +18,7 @@ The site is also built as a **practice target for test automation**: every eleme
 3. [Editing your portfolio](#editing-your-portfolio)
 4. [Log in](#log-in)
 5. [Resume builder](#resume-builder)
-6. [AI helpers: resume, study plan, Tell me about yourself](#ai-helpers-resume-study-plan-tell-me-about-yourself)
+6. [AI helpers: resume, study plan, Tell me about yourself, Ask AI, mock interview](#ai-helpers-resume-study-plan-tell-me-about-yourself-ask-ai-mock-interview)
 7. [Tech stack](#tech-stack)
 8. [Project structure](#project-structure)
 9. [Run it locally](#run-it-locally)
@@ -240,18 +240,21 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 6. **Download PDF** opens the print window with only the resume on A4; choose **Save as PDF**. The PDF has real text (ATS can read it) and the file name is your name and title.
 7. **Copy as text** copies a plain-text version for job-portal forms. **Fill from my portfolio** (press twice) replaces details, summary, skills, experience and projects with your portfolio's.
 8. **My resumes:** open, **Duplicate** and **Delete** (press twice); rename a resume in the editor. Switching the template keeps everything you typed.
-9. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself).
+9. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself-ask-ai-mock-interview).
 
 ---
 
-## AI helpers: resume, study plan, Tell me about yourself
+## AI helpers: resume, study plan, Tell me about yourself, Ask AI, mock interview
 
-Three tools use Google's Gemini through **Firebase AI Logic** (Gemini Developer API), which is free on the Spark plan with no billing account. Every tool takes typing or **Speak** (voice typing in English, Telugu or Hindi; Chrome and Edge, also on Android). The AI writes in English and is told never to invent facts: only what the person gave.
+Three tools use Google's Gemini through **Firebase AI Logic** (Gemini Developer API), which is free on the Spark plan with no billing account. Every tool takes typing or **Speak** (voice typing in English, Telugu, Hindi or Tamil; Chrome and Edge, also on Android). The AI writes in English and is told never to invent facts: only what the person gave.
 
 | Tool | Where | What it does |
 |---|---|---|
 | **Make it with AI** | Resume builder, editor (login) | **Answer questions** one at a time (name, fresher or experienced, job wanted, phone, email, city, education, skills, projects, work, courses, anything else; Back and Skip), or **Type or say it all** in one box. The AI sends back two versions side by side: **As you gave it** (your words sorted into the resume) and **Written up by AI**. **Use this one** fills the open resume; change anything after. Tips list facts worth adding. |
 | **Study plan** | Menu → Learn → Study plan (`studyplan/`, login) | Say or type what you want to learn; pick time a day, how long, days a week, level and Excel or PDF. You get phases (each with "You're done when …") and a day-by-day table: **revise** (yesterday's topic and an older one) · **learn** · **task** · **Done** tick, with the last day of each week a review day. Time splits 1/6 revise, 1/2 learn, 1/3 task (1 hour = 10 / 30 / 20 min). Ticks and the last plan stay in this browser. **Download Excel** (sheets "Day by day" and "Phases") or **Download PDF** (print window → Save as PDF, plan only). If you asked for Excel, it downloads on its own; the format you asked for comes first. |
+| **Ask AI** | Every lesson page (login) | A button in the corner opens a panel beside the lesson (a sheet from the bottom on phones). Ask in English, Telugu, Hindi or Tamil; **Answer in** picks the language, or *The language I ask in*. Technical words stay in English. Select words in the lesson and the button becomes **Ask AI about this**; **Explain** on each code example explains that code line by line. Quick questions: Explain simply, Real-life example, Quiz me. Follow-ups keep the conversation; **Listen** reads an answer aloud in its language; **New chat** clears it. |
+| **Mock interview** | Menu → Career (`interview/`, login) | Pick the subject (manual testing, Selenium with Java, Playwright with TypeScript, API testing, SQL, Python, Agile and JIRA, HR questions, or a mixed QA interview), level, 5/8/10 questions and the feedback language. Questions come one at a time (Listen, type or Speak, Skip); an unfinished interview can be carried on after a reload. Then marks out of 10 per answer (skipped = 0), what was good and missing, a better answer, a score out of 100 and how it compares with the last interview on the same subject. **Practise my weak topics** starts a new interview on them. **My progress**: a chart of scores, every interview with its change, and every topic across all interviews (strong 7+, okay 5–7, weak below 5). Saved in this browser per account. |
+| **Job match with AI** | Resume builder → Check → Match a job description (login) | **Check with AI** reads the whole job post and the resume: a match score, skills the resume shows, skills it lacks (tick only the ones you really know, then **Add ticked skills**), a summary for this job written only from facts in the resume (**Use this summary**) and what else to change. |
 | **Tell me about yourself** | Menu → Career (`intro/`) | Open to read: pick **Fresher** or **Experienced** for the order to say things in (6 steps, an example line for each), a whole sample answer and tips. **Make yours with AI** (login): your details by voice or text, and the job (optional) → two answers, **Short** (about 45–60 s) and **Detailed** (about 90 s), side by side. **Use this one** puts it in a box to edit, **Copy** or **Read it aloud**; it stays in this browser. |
 
 ### Switch the AI on (once)
@@ -280,13 +283,18 @@ Until it is on, the tools say "The AI helper isn't switched on yet. Please try a
 | Make my plan, message, busy | `plan-make-btn`, `plan-alert`, `plan-busy` |
 | The plan | `plan-result`, `plan-result-title`, `plan-meta`, `plan-phases-table`, `plan-day-<n>-row`, `plan-day-<n>-done-checkbox`, `plan-status` |
 | Downloads, new plan | `plan-excel-btn`, `plan-pdf-btn`, `plan-new-btn` |
+| Ask AI | `ask-ai-fab`, `ask-ai-panel`, `ask-ai-answer-lang-select`, `ask-ai-input`, `ask-ai-send-btn`, `ask-ai-thread`, `ask-ai-question`, `ask-ai-answer`, `ask-ai-listen-btn`, `ask-ai-context`, `ask-ai-simple-chip`, `ask-ai-example-chip`, `ask-ai-quiz-chip`, `ask-ai-new-btn`, `ask-ai-close-btn`, `ask-ai-alert`, `code-explain-btn` |
+| Mock interview: setup | `iv-subject-select`, `iv-level-select`, `iv-count-select`, `iv-feedback-lang-select`, `iv-start-btn`, `iv-resume-btn`, `iv-focus-note`, `iv-alert` |
+| Mock interview: questions | `iv-progress`, `iv-q-topic`, `iv-question`, `iv-listen-btn`, `iv-answer-input`, `iv-skip-btn`, `iv-next-btn`, `iv-quit-btn`, `iv-run-alert` |
+| Mock interview: report and progress | `iv-score`, `iv-verdict`, `iv-compare`, `iv-strong-list`, `iv-weak-list`, `iv-answer-<n>`, `iv-again-btn`, `iv-weak-btn`, `iv-chart`, `iv-history-row`, `iv-history-open-btn`, `iv-topic-row`, `iv-clear-btn` |
+| Job match with AI | `resume-jd-ai-btn`, `resume-jd-ai-score`, `resume-jd-ai-have`, `resume-jd-ai-skill-<n>-checkbox`, `resume-jd-ai-add-btn`, `resume-jd-ai-summary`, `resume-jd-ai-use-summary-btn`, `resume-jd-ai-tips`, `resume-jd-ai-status` |
 | Intro: level | `intro-fresher-radio`, `intro-experienced-radio`, `intro-fresher-panel`, `intro-experienced-panel` |
 | Steps, sample | `intro-fresher-step-<n>`, `intro-experienced-step-<n>`, `intro-fresher-sample-text`, `intro-experienced-sample-text` |
 | Details, job, Make 2 answers | `intro-details-input`, `intro-details-error`, `intro-role-input`, `intro-make-btn` |
 | The two answers | `intro-option-1-card`, `intro-option-1-title`, `intro-option-1-time`, `intro-option-1-text`, `intro-option-1-use-btn` (and `-2-`) |
 | Your answer | `intro-final-input`, `intro-final-count`, `intro-copy-btn`, `intro-read-btn`, `intro-final-status` |
 
-To test without calling Google, mock `**/firebasevertexai.googleapis.com/**:generateContent` and answer by the first line of the prompt (`TASK: resume`, `TASK: plan-outline`, `TASK: plan-days`, `TASK: intro`) with `{"candidates":[{"content":{"parts":[{"text":"<the JSON>"}],"role":"model"},"finishReason":"STOP"}]}`. Speech recognition can be replaced with a small fake class in an init script.
+To test without calling Google, mock `**/firebasevertexai.googleapis.com/**:generateContent` and answer by the first line of the prompt (`TASK: resume`, `TASK: plan-outline`, `TASK: plan-days`, `TASK: intro`, `TASK: ask`, `TASK: interview-questions`, `TASK: interview-grade`, `TASK: jd-match`) with `{"candidates":[{"content":{"parts":[{"text":"<the JSON>"}],"role":"model"},"finishReason":"STOP"}]}`. Speech recognition can be replaced with a small fake class in an init script.
 
 ---
 
@@ -312,6 +320,7 @@ qaportfolio/
 ├── resume/index.html          The resume builder (with Make it with AI)
 ├── studyplan/index.html       Study plan: AI day-by-day plan, Excel and PDF
 ├── intro/index.html           Tell me about yourself: order, samples, two AI answers
+├── interview/index.html       Mock interview: questions, marks, progress by topic
 ├── login/index.html           Log in and Sign up, with the 3D character
 ├── login/lib/                 Three.js, used by the character (MIT licence)
 ├── lib/firebase.js            The Firebase SDK (sign-in and database), bundled into one file
@@ -341,7 +350,8 @@ qaportfolio/
 │   ├── firebase-ai-entry.js   What lib/firebase-ai.js is bundled from
 │   ├── studyplan_page.py      Writes studyplan/index.html
 │   ├── intro_page.py          Writes intro/index.html
-│   ├── ai_html.py             Shared markup for the AI pages: Speak row, page shell
+│   ├── interview_page.py      Writes interview/index.html
+│   ├── ai_html.py             Shared markup for the AI pages: Speak row, page shell, Ask AI panel
 │   └── drafts_build.py        Copies a notes folder into drafts/
 ├── css/
 │   ├── style.css              Portfolio styles, light/dark theme, responsive layout
@@ -363,6 +373,8 @@ qaportfolio/
 │   ├── resume-ai.js           Resume: Make it with AI
 │   ├── studyplan.js           Study plan
 │   ├── intro.js               Tell me about yourself
+│   ├── interview.js           Mock interview
+│   ├── askai.js               Ask AI on lesson pages
 │   ├── login.js               Log in, Sign up and the Forgot pop-ups
 │   ├── login-character.js     The 3D character on the Log in page
 │   ├── main.js                Links section, contact form, back-to-top

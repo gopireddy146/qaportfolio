@@ -338,6 +338,7 @@
       : /\/resume\//.test(next) ? 'make a resume'
       : /\/studyplan\//.test(next) ? 'make a study plan'
       : /\/intro\//.test(next) ? 'make your “Tell me about yourself” answer'
+      : /\/interview\//.test(next) ? 'practise a mock interview'
       : /#media$/.test(next) ? 'add media'
       : /#links$/.test(next) ? 'add a link'
       : /#contact$/.test(next) ? 'send a message' : 'continue';

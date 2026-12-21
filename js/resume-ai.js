@@ -203,3 +203,109 @@ $('resume-ai-btn').addEventListener('click', () => {
   answerIn.focus();
 });
 $('resume-ai-close-btn').addEventListener('click', () => dlg.close());
+
+/* ============================================================
+   Job description: Check with AI
+   Scores the match, lists what the job wants that the resume lacks (tick
+   only what you know, then add), and writes a summary for this job from
+   facts already in the resume.
+   ============================================================ */
+const jdSchema = S.object({ properties: {
+  score: S.integer(), verdict: S.string(), have: S.array({ items: str() }), missing: S.array({ items: str() }),
+  summary: str(), tips: S.array({ items: str() }),
+} });
+const JD_SYSTEM = `You are a recruiter for software testing (QA) jobs who also knows how ATS software reads resumes.
+Compare a resume with a job description honestly. Never claim the person has a skill the resume doesn't show.`;
+const jdAlert = msg => { $('resume-jd-ai-alert').textContent = msg; $('resume-jd-ai-alert').hidden = !msg; };
+let jdResult = null;
+const resumeText = d => {
+  const t = v => (typeof v === 'string' ? v.trim() : '');
+  const out = [`Name: ${t(d.personal?.name)}`, `Title: ${t(d.personal?.title)}`, `Summary: ${t(d.summary)}`];
+  (d.skills || []).forEach(g => t(g.items) && out.push(`Skills (${t(g.label) || 'general'}): ${t(g.items)}`));
+  (d.experience || []).forEach(j => (t(j.role) || t(j.company)) && out.push(`Job: ${t(j.role)} at ${t(j.company)} (${t(j.start)} – ${j.current ? 'now' : t(j.end)})\n${t(j.bullets)}`));
+  (d.projects || []).forEach(p => t(p.name) && out.push(`Project: ${t(p.name)} [${t(p.tools)}]\n${t(p.bullets)}`));
+  (d.education || []).forEach(e => t(e.degree) && out.push(`Education: ${t(e.degree)}, ${t(e.school)} ${t(e.year)}`));
+  (d.certifications || []).forEach(c => t(c.name) && out.push(`Certification: ${t(c.name)} ${t(c.issuer)}`));
+  if (t(d.achievements)) out.push(`Achievements: ${t(d.achievements)}`);
+  return out.join('\n');
+};
+$('resume-jd-ai-btn').addEventListener('click', async () => {
+  const jd = $('resume-jd-input').value.trim();
+  if (jd.split(/\s+/).length < 15) { jdAlert('Paste the job description first (the whole post works best).'); $('resume-jd-input').focus(); return; }
+  if (!rb?.current()) return;
+  jdAlert('');
+  $('resume-jd-ai-result').hidden = true;
+  $('resume-jd-ai-busy').hidden = false;
+  $('resume-jd-ai-btn').disabled = true;
+  try {
+    jdResult = await askJSON('jd-match', `RESUME:
+"""
+${resumeText(rb.current().data)}
+"""
+
+JOB DESCRIPTION:
+"""
+${jd.slice(0, 9000)}
+"""
+
+Return:
+- score: 0 to 100, how well this resume matches the job's must-have skills, experience and level
+- verdict: one sentence on the match
+- have: the job's key skills and tools that the resume shows (short names)
+- missing: the job's key skills, tools or requirements that the resume does not show (short names, most important first, at most 10)
+- summary: a resume summary of 2 to 4 lines (35 to 80 words) aimed at this job, using ONLY facts in the resume; bring forward what matches the job
+- tips: 2 to 4 specific changes to the resume for this job (e.g. which project points to rewrite), never inventing experience`,
+      jdSchema, { system: JD_SYSTEM, temperature: 0.3 });
+  } catch (e) {
+    $('resume-jd-ai-busy').hidden = true;
+    $('resume-jd-ai-btn').disabled = false;
+    jdAlert(e.message);
+    return;
+  }
+  $('resume-jd-ai-busy').hidden = true;
+  $('resume-jd-ai-btn').disabled = false;
+  const r = jdResult;
+  const score = Math.max(0, Math.min(100, Math.round(Number(r.score) || 0)));
+  $('resume-jd-ai-score').textContent = `${score}/100`;
+  $('resume-jd-ai-verdict').textContent = r.verdict || '';
+  const have = (r.have || []).filter(Boolean);
+  $('resume-jd-ai-have').replaceChildren(...(have.length ? [node('b', 'Your resume shows: '), ...have.map(k => node('span', k, 'kw yes'))] : []));
+  const missing = (r.missing || []).filter(Boolean).slice(0, 10);
+  $('resume-jd-ai-missing').hidden = !missing.length;
+  $('resume-jd-ai-missing-list').replaceChildren(...missing.map((k, i) => {
+    const l = document.createElement('label');
+    const c = document.createElement('input');
+    c.type = 'checkbox';
+    c.value = k;
+    c.id = `resume-jd-ai-skill-${i + 1}-checkbox`;
+    c.dataset.testid = `resume-jd-ai-skill-${i + 1}-checkbox`;
+    c.addEventListener('change', () => { $('resume-jd-ai-add-btn').disabled = !document.querySelector('#resume-jd-ai-missing-list input:checked'); });
+    l.append(c, k);
+    return l;
+  }));
+  $('resume-jd-ai-add-btn').disabled = true;
+  $('resume-jd-ai-summary').textContent = r.summary || '';
+  $('resume-jd-ai-use-summary-btn').hidden = !r.summary;
+  $('resume-jd-ai-tips').replaceChildren(...(r.tips || []).filter(Boolean).map(x => node('li', x)));
+  $('resume-jd-ai-status').textContent = '';
+  $('resume-jd-ai-result').hidden = false;
+});
+$('resume-jd-ai-add-btn').addEventListener('click', () => {
+  const ticked = [...document.querySelectorAll('#resume-jd-ai-missing-list input:checked')];
+  if (!ticked.length) return;
+  const d = rb.current().data;
+  const skills = (d.skills || []).map(g => ({ ...g }));
+  if (!skills.length) skills.push({ label: 'Skills', items: '' });
+  const have = skills.flatMap(g => (g.items || '').split(',').map(x => x.trim().toLowerCase()));
+  const add = ticked.map(c => c.value).filter(k => !have.includes(k.toLowerCase()));
+  skills[0].items = [skills[0].items, ...add].filter(x => x && x.trim()).join(', ');
+  rb.apply({ skills });
+  ticked.forEach(c => { c.closest('label').remove(); });
+  $('resume-jd-ai-add-btn').disabled = true;
+  if (!document.querySelector('#resume-jd-ai-missing-list input')) $('resume-jd-ai-missing').hidden = true;
+  $('resume-jd-ai-status').textContent = add.length ? `Added to “${skills[0].label || 'Skills'}”: ${add.join(', ')}.` : 'Those skills are already in your resume.';
+});
+$('resume-jd-ai-use-summary-btn').addEventListener('click', () => {
+  rb.apply({ summary: $('resume-jd-ai-summary').textContent });
+  $('resume-jd-ai-status').textContent = 'Summary replaced. You can still change it in the form.';
+});

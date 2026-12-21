@@ -7,7 +7,7 @@ OUT = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path 
 GROUPS = [
     ('Portfolio', [('Home', '#home', 'home'), ('About', '#about', 'about'), ('Skills', '#skills', 'skills'),
                    ('Experience', '#experience', 'experience'), ('Projects', '#projects', 'projects'), ('Contact', '#contact', 'contact')]),
-    ('Career', [('Resume builder', 'resume/', 'resume'), ('Tell me about yourself', 'intro/', 'intro')]),
+    ('Career', [('Resume builder', 'resume/', 'resume'), ('Tell me about yourself', 'intro/', 'intro'), ('Mock interview', 'interview/', 'interview')]),
     ('Learn', [('Courses', 'courses/', 'courses'), ('Study plan', 'studyplan/', 'studyplan'), ('Languages', 'languages/', 'languages'), ('Notes', 'notes/', 'notes')]),
     ('More', [('Media', '#media', 'media'), ('Links', '#links', 'links'), ('Drafts', 'drafts/', 'drafts')]),
 ]
