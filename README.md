@@ -237,7 +237,7 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 3. **Preview** shows the A4 resume as it will print, with a dashed line where each page starts and "about N pages".
 4. **Check** scores the resume (out of 100) and lists what to fix: contact details, a professional email, the job title, LinkedIn, summary length (25 to 90 words), at least 8 skills, testing keywords, projects/education/certification for freshers, dates and points for each job, numbers in your points, points that start with a verb, overlong points, clichés, length, and sample text left in.
 5. **Match a job description:** paste a job post to see which of its testing skills your resume mentions and which are missing. Add a missing skill only if you really have it.
-6. **Download PDF** downloads an A4 PDF file straight away (made in the browser with pdfmake, `js/pdf.js`, loaded only when pressed). It follows the template's font (Helvetica or Times), accent colour, heading style and alignment, keeps each item on one page, holds real text (ATS can read it) and is named after your name and title. If the PDF maker can't load, the print window opens instead (choose **Save as PDF**).
+6. **Download** opens a small menu: **PDF** or **Word (.docx)**. **Word** downloads an editable A4 Word file in the template's font, accent colour and heading style (bullets, right-aligned dates, items kept together), made in the browser with the docx library (`lib/docx/`, loaded only when pressed); it opens in Word and Google Docs. **PDF** downloads an A4 PDF file straight away (made in the browser with pdfmake, `js/pdf.js`, loaded only when pressed). It follows the template's font (Helvetica or Times), accent colour, heading style and alignment, keeps each item on one page, holds real text (ATS can read it) and is named after your name and title. If the PDF maker can't load, the print window opens instead (choose **Save as PDF**).
 7. **Copy as text** copies a plain-text version for job-portal forms. **Fill from my portfolio** (press twice) replaces details, summary, skills, experience and projects with your portfolio's.
 8. **My resumes:** open, **Duplicate** and **Delete** (press twice); rename a resume in the editor. Switching the template keeps everything you typed.
 9. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself-ask-ai-mock-interview).
@@ -274,6 +274,7 @@ Until it is on, the tools say "The AI helper isn't switched on yet. Please try a
 
 | Element | `data-testid` |
 |---|---|
+| Resume: Download menu, PDF, Word | `resume-download-btn`, `resume-download-menu`, `resume-pdf-btn`, `resume-word-btn` |
 | Resume: open the AI helper / dialog | `resume-ai-btn` / `resume-ai-dialog` |
 | Tabs | `resume-ai-ask-tab`, `resume-ai-text-tab` |
 | Question, its number, answer box | `resume-ai-question`, `resume-ai-step`, `resume-ai-answer-input` |
@@ -330,6 +331,7 @@ qaportfolio/
 ├── lib/firebase-ai.js         The Firebase AI Logic SDK (Gemini), bundled into one file
 ├── lib/xlsx.mini.min.js       SheetJS, writes the study plan's Excel file (Apache 2.0)
 ├── lib/pdfmake/               pdfmake 0.3 with the Helvetica and Times fonts: resume and study plan PDFs (MIT)
+├── lib/docx/                  docx (the parts used), bundled: the resume as a Word file (MIT)
 ├── firestore.rules            Who can read and write what in the accounts database
 ├── drafts/
 │   ├── index.html             Drafts: the folder browser
@@ -374,7 +376,7 @@ qaportfolio/
 │   ├── accounts.js            Accounts: sign up, log in, forgot password/username, each person's portfolio (Firebase)
 │   ├── ai.js                  The AI helper: askJSON(task, prompt, schema), model fallback, plain error messages
 │   ├── voice.js               Speak: voice typing into a text box
-│   ├── pdf.js                 Direct PDF downloads (loads pdfmake when needed)
+│   ├── pdf.js                 Direct PDF and Word downloads (loads pdfmake or docx when needed)
 │   ├── resume-ai.js           Resume: Make it with AI
 │   ├── studyplan.js           Study plan
 │   ├── intro.js               Tell me about yourself

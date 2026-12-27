@@ -6,9 +6,11 @@
    reader. They know Western European letters only, so other characters
    are swapped for something close, or left out.
    window.qaPdf.download(docDefinition, fileName)
+   Word files too: window.qaDocx.download(docx => new docx.Document(...), fileName)
    ============================================================ */
 (() => {
-  const base = new URL('../lib/pdfmake/', document.currentScript.src);
+  const here = document.currentScript.src;
+  const base = new URL('../lib/pdfmake/', here);
   let loading = null;
   const add = file => new Promise((ok, no) => {
     const s = document.createElement('script');
@@ -37,6 +39,34 @@
     return v;
   };
   const safeName = s => `${String(s).replace(/[\\/:*?"<>|#%&{}$!'@`=+]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Document'}.pdf`;
+
+  // Word: the docx library (about 0.25 MB), also loaded only when needed
+  let docxLoading = null;
+  const loadDocx = () => (docxLoading ||= new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = new URL('../lib/docx/docx.min.js', here).href;
+    s.onload = () => (window.docx ? ok(window.docx) : no(new Error('docx missing')));
+    s.onerror = () => no(new Error("Couldn't load docx"));
+    document.head.append(s);
+  }).catch(e => { docxLoading = null; throw e; }));
+  const fileName = (s, ext) => safeName(s).replace(/\.pdf$/, `.${ext}`);
+  window.qaDocx = {
+    load: loadDocx,
+    fileName,
+    // build: (docx) => Document
+    async download(build, name) {
+      const D = await loadDocx();
+      const blob = await D.Packer.toBlob(build(D));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = fileName(name, 'docx');
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      return a.download;
+    },
+  };
 
   window.qaPdf = {
     load,

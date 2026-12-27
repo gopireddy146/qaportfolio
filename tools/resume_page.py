@@ -101,7 +101,13 @@ html = f'''<!DOCTYPE html>
             <button type="button" id="resume-ai-btn" data-needs-login="" data-testid="resume-ai-btn" class="btn solid small" aria-haspopup="dialog" aria-controls="resume-ai-dialog">{SPARK}<span>Make it with AI</span></button>
             <button type="button" id="resume-fill-btn" data-needs-login="" data-testid="resume-fill-btn" class="btn line small" data-state="idle">Fill from my portfolio</button>
             <button type="button" id="resume-copy-btn" data-needs-login="" data-testid="resume-copy-btn" class="btn line small">Copy as text</button>
-            <button type="button" id="resume-pdf-btn" data-needs-login="" data-testid="resume-pdf-btn" class="btn solid small">{DL}<span>Download PDF</span></button>
+            <div class="dlwrap" id="resume-download-wrap">
+              <button type="button" id="resume-download-btn" data-needs-login="" data-testid="resume-download-btn" class="btn solid small" aria-haspopup="true" aria-expanded="false" aria-controls="resume-download-menu">{DL}<span>Download</span></button>
+              <div id="resume-download-menu" data-testid="resume-download-menu" class="dlmenu" role="group" aria-label="Download your resume as" hidden>
+                <button type="button" id="resume-pdf-btn" data-testid="resume-pdf-btn"><b>PDF</b><span>To send or upload to job sites</span></button>
+                <button type="button" id="resume-word-btn" data-testid="resume-word-btn"><b>Word (.docx)</b><span>To change it later in Word or Google Docs</span></button>
+              </div>
+            </div>
           </div>
         </div>
         <p id="resume-editor-status" data-testid="resume-editor-status" class="edstatus" role="status" aria-live="polite"></p>

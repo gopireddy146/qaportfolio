@@ -159,3 +159,13 @@ body:not([data-pane=check]) .checkcard{display:none}
   .previewbox > .pscale{transform:none !important;margin:0 !important;width:auto !important}
   .paper{box-shadow:none !important;width:auto;min-height:0}
 }
+
+/* Download: PDF or Word */
+.dlwrap{position:relative;display:inline-block}
+.dlmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:250px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 16px 40px -12px rgb(0 0 0/.4)}
+.dlmenu[hidden]{display:none}
+.dlmenu button{display:grid;gap:2px;text-align:left;padding:10px 12px;min-height:48px;border:0;border-radius:10px;background:none;color:var(--ink);font:500 13.5px/1.35 var(--body);cursor:pointer}
+.dlmenu button b{font-size:15px}
+.dlmenu button span{color:var(--muted)}
+.dlmenu button:hover,.dlmenu button:focus-visible{background:var(--soft)}
+@media print{.dlmenu{display:none!important}}

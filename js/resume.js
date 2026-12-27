@@ -729,7 +729,7 @@
     setTimeout(restore, 1000);
   };
   byId('resume-pdf-btn').addEventListener('click', async () => {
-    const btn = byId('resume-pdf-btn');
+    const btn = byId('resume-download-btn');
     const p = current.data.personal;
     const file = `${str(p.name).trim() || 'Resume'} - ${str(p.title).trim() || 'Resume'}`;
     if (!window.qaPdf) { setStatus('In the print window, choose “Save as PDF” as the printer, then Save.'); printResume(); return; }
@@ -744,6 +744,108 @@
       printResume();
     }
     btn.disabled = false;
+  });
+
+  // Download in Word (.docx): the same resume as an editable Word file, in the template's look
+  const resumeDocx = (d, tpl, D) => {
+    const s = tpl.style || {};
+    const font = { arial: 'Arial', calibri: 'Calibri', georgia: 'Georgia', times: 'Times New Roman' }[s.font || 'arial'] || 'Arial';
+    const size = s.font === 'times' ? 22 : 21;                 // half-points
+    const accent = (s.accent || '#111111').replace('#', '');
+    const center = s.align === 'center';
+    const head = s.heading || 'rule';
+    const W = 11906 - 2 * 850;                                 // A4 width less 15 mm margins, in twips
+    const p = d.personal || {};
+    const contact = [p.phone, p.email, p.location, shortUrl(p.linkedin), shortUrl(p.github)].map(x => str(x).trim()).filter(Boolean).join('  |  ');
+    const R = (text, o = {}) => new D.TextRun({ text, ...o });
+    const P = (children, o = {}) => new D.Paragraph({ children, ...o });
+    const joinBits = arr => arr.map(x => str(x).trim()).filter(Boolean).join(', ');
+    const out = [
+      P([R(str(p.name).trim() || 'Your Name', { bold: true, size: 44 })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { line: 240 } }),
+    ];
+    if (str(p.title).trim()) out.push(P([R(p.title.trim(), { bold: true, size: 24, color: accent })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { before: 60 } }));
+    if (contact) out.push(P([R(contact, { size: 19, color: '262626' })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { before: 80 } }));
+    const heading = key => {
+      const line = head === 'bar' ? { top: { style: D.BorderStyle.SINGLE, size: 12, color: accent, space: 3 } }
+        : { bottom: { style: D.BorderStyle.SINGLE, size: head === 'caps' ? 9 : 6, color: head === 'caps' ? accent : '8A8A8A', space: 2 } };
+      return P([R(((tpl.labels && tpl.labels[key]) || NAMES[key] || key).toUpperCase(), { bold: true, size: head === 'caps' ? 21 : 22, color: accent, characterSpacing: head === 'caps' ? 12 : 8 })],
+        { border: line, keepNext: true, keepLines: true, spacing: { before: 200, after: 80 }, alignment: head === 'caps' && center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT });
+    };
+    const bullet = (children, last) => P(children, { numbering: { reference: 'dots', level: 0 }, spacing: { before: 30 }, keepNext: !last, keepLines: true });
+    const row = (left, right, first, keep = true) => P([...left, ...(right ? [R(`\t${right}`, { color: '2B2B2B' })] : [])],
+      { tabStops: [{ type: D.TabStopType.RIGHT, position: W }], spacing: { before: first ? 40 : 120 }, keepNext: keep, keepLines: true });
+    for (const key of tpl.sections) {
+      const body = [];
+      if (key === 'summary' && str(d.summary).trim()) body.push(P([R(d.summary.trim())]));
+      if (key === 'skills') (d.skills || []).filter(g => str(g.items).trim()).forEach((g, i) => body.push(P([...(str(g.label).trim() ? [R(`${g.label.trim()}: `, { bold: true })] : []), R(commaList(g.items).join(', '))], { spacing: { before: i ? 40 : 0 } })));
+      if (key === 'experience') (d.experience || []).filter(j => str(j.role).trim() || str(j.company).trim()).forEach((j, i) => {
+        const pts = lines(j.bullets);
+        body.push(row([R(str(j.role).trim(), { bold: true }), R(joinBits([j.company, j.location]) ? `, ${joinBits([j.company, j.location])}` : '')],
+          [str(j.start).trim(), j.current ? 'Present' : str(j.end).trim()].filter(Boolean).join(' \u2013 '), i === 0, pts.length > 0));
+        pts.forEach((x, k) => body.push(bullet([R(x)], k === pts.length - 1)));
+      });
+      if (key === 'projects') (d.projects || []).filter(x => str(x.name).trim()).forEach((x, i) => {
+        const pts = lines(x.bullets);
+        body.push(row([R(x.name.trim(), { bold: true }), R(str(x.context).trim() ? `  |  ${x.context.trim()}` : '')], '', i === 0, !!(str(x.tools).trim() || pts.length)));
+        if (str(x.tools).trim()) body.push(P([R(`Tools: ${commaList(x.tools).join(', ')}`, { italics: true, size: 20, color: '333333' })], { keepNext: pts.length > 0, keepLines: true }));
+        pts.forEach((t, k) => body.push(bullet([R(t)], k === pts.length - 1)));
+      });
+      if (key === 'education') (d.education || []).filter(x => str(x.degree).trim()).forEach((x, i) => {
+        body.push(row([R(x.degree.trim(), { bold: true }), R(joinBits([x.school, x.location]) ? `, ${joinBits([x.school, x.location])}` : '')], str(x.year).trim(), i === 0, !!str(x.score).trim()));
+        if (str(x.score).trim()) body.push(P([R(x.score.trim(), { size: 20, color: '333333' })], { keepLines: true }));
+      });
+      if (key === 'certifications') {
+        const cs = (d.certifications || []).filter(x => str(x.name).trim());
+        cs.forEach((x, k) => body.push(bullet([R(x.name.trim(), { bold: true }), R(joinBits([x.issuer, x.year]) ? `, ${joinBits([x.issuer, x.year])}` : '')], k === cs.length - 1)));
+      }
+      if (key === 'achievements') { const pts = lines(d.achievements); pts.forEach((x, k) => body.push(bullet([R(x)], k === pts.length - 1))); }
+      if (key === 'languages' && str(d.languages).trim()) body.push(P([R(commaList(d.languages).join(', '))]));
+      if (body.length) out.push(heading(key), ...body);
+    }
+    const name = str(p.name).trim() || 'Your Name';
+    return new D.Document({
+      creator: 'QA Portfolio resume builder', title: `${name} - Resume`, subject: str(p.title).trim() || 'Resume',
+      styles: { default: { document: { run: { font, size, color: '141414' }, paragraph: { spacing: { line: 264, before: 0, after: 0 } } } } },
+      numbering: { config: [{ reference: 'dots', levels: [{ level: 0, format: D.LevelFormat.BULLET, text: '\u2022', alignment: D.AlignmentType.LEFT,
+        style: { paragraph: { indent: { left: 300, hanging: 200 } }, run: { color: '333333' } } }] }] },
+      sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 794, bottom: 794, left: 850, right: 850 } } }, children: out }],
+    });
+  };
+
+  // The Download menu: PDF or Word
+  const dlBtn = byId('resume-download-btn'), dlMenu = byId('resume-download-menu');
+  const menuOpen = open => {
+    dlMenu.hidden = !open;
+    dlBtn.setAttribute('aria-expanded', String(open));
+    if (open) byId('resume-pdf-btn').focus();
+  };
+  dlBtn.addEventListener('click', () => menuOpen(dlMenu.hidden));
+  dlMenu.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); menuOpen(false); dlBtn.focus(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const items = [...dlMenu.querySelectorAll('button')];
+      const i = items.indexOf(document.activeElement);
+      items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    }
+  });
+  document.addEventListener('click', e => { if (!dlMenu.hidden && !byId('resume-download-wrap').contains(e.target)) menuOpen(false); });
+  byId('resume-pdf-btn').addEventListener('click', () => menuOpen(false), true);
+  byId('resume-word-btn').addEventListener('click', async () => {
+    menuOpen(false);
+    const p = current.data.personal;
+    const file = `${str(p.name).trim() || 'Resume'} - ${str(p.title).trim() || 'Resume'}`;
+    if (!window.qaDocx) { setStatus('The Word maker didn’t load. Refresh the page and try again.'); return; }
+    dlBtn.disabled = true;
+    setStatus('Making your Word file…');
+    try {
+      const saved = await window.qaDocx.download(D => resumeDocx(current.data, tplById(current.template), D), file);
+      setStatus(`Downloaded “${saved}”. Open it in Word or Google Docs to change anything.`);
+    } catch (e) {
+      console.warn('Word', e);
+      setStatus('The Word file couldn’t be made just now. Check your internet connection and try again.');
+    }
+    dlBtn.disabled = false;
   });
 
   /* ---------- For "Make it with AI" (js/resume-ai.js) ---------- */
