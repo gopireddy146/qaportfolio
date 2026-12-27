@@ -11,4 +11,4 @@ export const FIREBASE_CONFIG = {
 
 /* App Check: the reCAPTCHA Enterprise site key for this site (public on purpose). Firebase AI Logic answers only
    requests that carry an App Check token, so the AI helpers need this key. Empty = App Check is off. */
-export const RECAPTCHA_KEY = '';
+export const RECAPTCHA_KEY = '6Lc7u1EuAAAAAGVxt2lzLxR6RuRMo9Ncd2XyhkXt';

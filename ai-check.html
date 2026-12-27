@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>AI check</title>
+<style>body{font:15px/1.5 system-ui;margin:20px}pre{white-space:pre-wrap;background:#f3f3f3;padding:10px;border-radius:8px}</style></head>
+<body><h1>AI check</h1><pre id="out">Running…</pre>
+<script type="module">
+import { askText } from './js/ai.js';
+const out = document.getElementById('out');
+const t0 = performance.now();
+try {
+  const a = await askText('check', [{ role: 'user', text: 'Reply with just: OK' }]);
+  out.textContent = `OK in ${Math.round(performance.now() - t0)} ms → ${a.slice(0, 120)}\nmodel: ${sessionStorage.getItem('qa-ai-model')}`;
+} catch (e) {
+  out.textContent = `FAILED in ${Math.round(performance.now() - t0)} ms: ${e.message} [${e.code}]`;
+}
+</script></body></html>
