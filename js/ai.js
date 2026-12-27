@@ -11,17 +11,35 @@
    Switch it on once in the Firebase console: AI Logic → Get started →
    Gemini Developer API. Until then every call says the helper is off.
    ============================================================ */
-import { initializeApp, getAI, getGenerativeModel, GoogleAIBackend, Schema, AIErrorCode, initializeAppCheck, ReCaptchaEnterpriseProvider } from '../lib/firebase-ai.js';
+import { initializeApp, getAI, getGenerativeModel, GoogleAIBackend, Schema, AIErrorCode, initializeAppCheck, ReCaptchaEnterpriseProvider, getToken } from '../lib/firebase-ai.js';
 import { FIREBASE_CONFIG, RECAPTCHA_KEY } from './firebase-config.js';
 
 const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const app = initializeApp(FIREBASE_CONFIG, 'qa-ai');
 // App Check proves the request comes from this site (Firebase AI Logic refuses requests without it).
 // Not on this computer's own test server: reCAPTCHA keys never include localhost.
+let appCheck = null;
 if (RECAPTCHA_KEY && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
-  try { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true }); }
+  try { appCheck = initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_KEY), isTokenAutoRefreshEnabled: true }); }
   catch (e) { console.warn('App Check did not start', e); }
 }
+// Get the App Check token first, with a time limit: if reCAPTCHA can't load (an ad blocker, a strict network),
+// say so instead of waiting for ever. Once a token is there, the AI calls reuse it.
+const APPCHECK_WAIT = 15000;
+const ready = async () => {
+  if (!appCheck) return;
+  let timer;
+  try {
+    await Promise.race([
+      getToken(appCheck, false),
+      new Promise((_, no) => { timer = setTimeout(() => no(new AIHelperError('The site check (App Check) didn’t load, so the AI can’t answer. Turn off any ad or tracker blocker for this site, or try another network, then try again.', 'appcheck-timeout')), APPCHECK_WAIT); }),
+    ]);
+  } catch (e) {
+    if (e instanceof AIHelperError) throw e;
+    console.warn('App Check token', e);
+    throw new AIHelperError(`The site check (App Check) didn’t pass, so the AI can’t answer. Try again in a minute.${e?.code ? ` (${String(e.code).replace(/^appCheck\//, '')})` : ''}`, 'appcheck-failed');
+  } finally { clearTimeout(timer); }
+};
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
 export { Schema };
@@ -62,6 +80,7 @@ try { workingModel = sessionStorage.getItem('qa-ai-model'); } catch { /* no stor
  * schema: built with Schema; opts.system: standing instructions; opts.temperature.
  */
 export async function askJSON(task, prompt, schema, opts = {}) {
+  await ready();
   const order = workingModel ? [workingModel, ...MODELS.filter(m => m !== workingModel)] : MODELS;
   let last;
   for (const model of order) {
@@ -92,6 +111,7 @@ export async function askJSON(task, prompt, schema, opts = {}) {
  * ending with the user's question. The first turn carries the task name. opts as for askJSON.
  */
 export async function askText(task, turns, opts = {}) {
+  await ready();
   const contents = turns.map((t, i) => ({ role: t.role, parts: [{ text: i === 0 ? `TASK: ${task}\n\n${t.text}` : t.text }] }));
   const order = workingModel ? [workingModel, ...MODELS.filter(m => m !== workingModel)] : MODELS;
   let last;

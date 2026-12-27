@@ -6,10 +6,12 @@
 import { askText } from './js/ai.js';
 const out = document.getElementById('out');
 const t0 = performance.now();
+const log = m => { out.textContent += `\n${Math.round(performance.now() - t0)} ms: ${m}`; };
+const iv = setInterval(() => log(`recaptcha script tags: ${[...document.scripts].filter(x => /recaptcha/.test(x.src)).map(x => x.src.replace(/\?.*/, '')).join(', ') || 'none'}; grecaptcha.enterprise: ${typeof window.grecaptcha?.enterprise?.execute}`), 3000);
 try {
   const a = await askText('check', [{ role: 'user', text: 'Reply with just: OK' }]);
-  out.textContent = `OK in ${Math.round(performance.now() - t0)} ms → ${a.slice(0, 120)}\nmodel: ${sessionStorage.getItem('qa-ai-model')}`;
+  clearInterval(iv); out.textContent += `\nOK in ${Math.round(performance.now() - t0)} ms → ${a.slice(0, 120)}\nmodel: ${sessionStorage.getItem('qa-ai-model')}`;
 } catch (e) {
-  out.textContent = `FAILED in ${Math.round(performance.now() - t0)} ms: ${e.message} [${e.code}]`;
+  clearInterval(iv); out.textContent += `\nFAILED in ${Math.round(performance.now() - t0)} ms: ${e.message} [${e.code}]`;
 }
 </script></body></html>
