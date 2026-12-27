@@ -98,7 +98,8 @@ html = f'''<!DOCTYPE html>
             {text_field('login-username', 'Username or email', 'username', inputmode='email')}
             {pw_field('login-password', 'Password', 'current-password')}
             <div class="authrow">
-              <label class="check" for="login-keep-checkbox"><input type="checkbox" id="login-keep-checkbox" data-testid="login-keep-checkbox" name="keep"> Keep me logged in for 30 days</label>
+              <label class="check" for="login-keep-checkbox"><input type="checkbox" id="login-keep-checkbox" data-testid="login-keep-checkbox" name="keep" checked aria-describedby="login-keep-hint"> Keep me logged in on this device</label>
+              <p class="hint keephint" id="login-keep-hint" data-testid="login-keep-hint">You stay logged in until you log out (or 30 days without a visit). Untick on a shared computer.</p>
             </div>
             <div class="forgotrow">
               <button type="button" class="textlink" id="login-forgot-username-btn" data-testid="login-forgot-username-btn" aria-haspopup="dialog" aria-controls="forgot-username-dialog">Forgot username?</button>

@@ -26,7 +26,7 @@ window.portfolioAuth = (() => {
   const read = store => { try { return JSON.parse(window[store].getItem(KEY) || 'null'); } catch { return null; } };
   const loggedIn = () => {
     if (read('sessionStorage')) return true;          // until the browser is closed
-    const kept = read('localStorage');                 // "Keep me logged in": 30 days
+    const kept = read('localStorage');                 // "Keep me logged in": 30 days since the last visit
     return !!(kept && typeof kept.t === 'number' && Date.now() - kept.t < DAYS * 864e5);
   };
   const clear = () => {
@@ -72,6 +72,13 @@ window.portfolioAuth = (() => {
   const isIn = loggedIn();
   if (isIn) document.documentElement.dataset.owner = 'on';
   else clear();
+  // A kept login lasts 30 days from the last visit, not from the day you logged in: each visit (once a day) moves it on
+  if (isIn) {
+    const kept = read('localStorage');
+    if (kept && typeof kept.t === 'number' && Date.now() - kept.t > 864e5) {
+      try { localStorage.setItem(KEY, JSON.stringify({ ...kept, t: Date.now() })); } catch {}
+    }
+  }
   // The portfolio page shows your own portfolio (or a shared one, ?u=…): hide the sample until it has loaded
   if ([ROOT, ROOT + 'index.html'].includes(location.href.split(/[?#]/)[0]) && (isIn || new URLSearchParams(location.search).has('u'))) {
     document.documentElement.dataset.pfLoading = 'on';
