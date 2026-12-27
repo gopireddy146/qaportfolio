@@ -201,31 +201,10 @@
 
     <!-- ========================= CONTACT ========================= -->
     <section id="contact" data-view="contact" hidden data-testid="contact-section" class="view band panel" aria-labelledby="contact-title">
-      <div class="wrap two">
-        <div>
-          <h2 id="contact-title" data-testid="contact-title">Let's talk about your test automation</h2>
-          <p class="lead">Open to QA automation and SDET roles, and to helping teams set up or fix a framework.</p>
-          <dl id="contact-details-list" data-testid="contact-details-list" class="facts">
-            <dt>Email</dt>
-            <dd id="contact-email-text" data-testid="contact-email-text">you@example.com</dd>
-            <dt id="contact-phone-term" hidden>Phone</dt>
-            <dd id="contact-phone-text" data-testid="contact-phone-text" hidden></dd>
-            <dt id="contact-location-term">Location</dt>
-            <dd id="contact-location-text" data-testid="contact-location-text">Hyderabad, India</dd>
-            <dt id="contact-linkedin-term" hidden>LinkedIn</dt>
-            <dd id="contact-linkedin-item" hidden><a href="#" id="contact-linkedin-link" data-testid="contact-linkedin-link" target="_blank" rel="noopener"></a></dd>
-            <dt id="contact-github-term">GitHub</dt>
-            <dd id="contact-github-item"><a href="#" id="contact-github-link" data-testid="contact-github-link" target="_blank" rel="noopener"></a></dd>
-          </dl>
-          <h3 class="sub">Roles I'm open to</h3>
-          <ul id="contact-roles-list" data-testid="contact-roles-list" class="chips onpanel"></ul>
-          <h3 class="sub">What happens after you send a message</h3>
-          <ol id="contact-next-list" data-testid="contact-next-list" class="flow">
-            <li data-testid="contact-next-step" data-step="read"><b>I read it</b><span>Usually within two working days.</span></li>
-            <li data-testid="contact-next-step" data-step="call"><b>Short call</b><span>Fifteen minutes to understand your product and test setup.</span></li>
-            <li data-testid="contact-next-step" data-step="plan"><b>Clear next step</b><span>An interview slot, a framework review plan or a proposal.</span></li>
-          </ol>
-        </div>
+      <div class="wrap contactwrap">
+        <h2 id="contact-title" data-testid="contact-title">Contact me</h2>
+        <!-- Where messages go: the portfolio owner's email (filled from the portfolio, not shown) -->
+        <span id="contact-email-text" data-testid="contact-email-text" hidden>you@example.com</span>
 
         <form id="contact-form" data-testid="contact-form" class="card form" novalidate data-needs-login="#contact" aria-labelledby="contact-title">
           <div class="field">

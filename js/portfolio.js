@@ -316,11 +316,13 @@ const startPortfolio = SOURCE => {
   projDialog.addEventListener('click', e => { if (e.target === projDialog) projDialog.close(); });
   projDialog.addEventListener('close', () => { projDialog.dataset.project = ''; if (projOpener?.isConnected) projOpener.focus(); });
 
+  // The contact page shows only the form; the owner's email is kept (hidden) as where messages go
   const renderContact = () => {
     setText('contact-email-text', data.email);
     const row = (key, value, show) => {
-      byId(`contact-${key}-term`).hidden = !show;
-      const dd = byId(`contact-${key}-text`) || byId(`contact-${key}-item`);
+      const term = byId(`contact-${key}-term`), dd = byId(`contact-${key}-text`) || byId(`contact-${key}-item`);
+      if (!term || !dd) return;
+      term.hidden = !show;
       dd.hidden = !show;
       if (show && value) {
         const a = byId(`contact-${key}-link`);
@@ -331,7 +333,7 @@ const startPortfolio = SOURCE => {
     row('location', data.location, !!data.location);
     row('linkedin', data.linkedin, !!data.linkedin);
     row('github', data.github, !!data.github);
-    fillChips('contact-roles-list', data.openTo, 'contact-role-item', 'role');
+    if (byId('contact-roles-list')) fillChips('contact-roles-list', data.openTo, 'contact-role-item', 'role');
   };
   const renderFooter = () => {
     setText('footer-name-text', data.name);

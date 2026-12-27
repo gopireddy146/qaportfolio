@@ -718,3 +718,7 @@ html[data-pf-loading=on] body::after{content:"Loading the portfolio…";position
 
 .heroedit[hidden]{display:none}
 body[data-edit=on] .heroedit{display:none}
+
+/* Contact: just the heading and the form */
+.contactwrap{max-width:760px}
+.contactwrap h2{margin-bottom:18px}
