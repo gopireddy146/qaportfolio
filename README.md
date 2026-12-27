@@ -47,7 +47,7 @@ The site is also built as a **practice target for test automation**: every eleme
 | **About** (`#about`) | About text, testing I cover, roles I'm open to |
 | **Skills** (`#skills`) | Skill groups (UI automation, languages, API testing, CI/CD…) |
 | **Experience** (`#experience`) | Jobs, newest first, with what I did in each |
-| **Projects** (`#projects`) | Test suites I've built, with filters by type, a live count and a details pop-up |
+| **Projects** (`#projects`) | My projects: only the ones added with **Edit portfolio → Add project** (no made-up samples, no type filters), a count and a details pop-up. With none, the home page hides its project row |
 | **Drafts** (`drafts/`) | A folder of draft notes: open the PDFs on the page or download every file |
 | **Resume builder** (`resume/`) | ATS-friendly testing resume templates for freshers and experienced testers, a resume check, job-description match and PDF download |
 | **Edit portfolio** (`#edit`) | Change every detail above and publish it to the live site |
@@ -871,7 +871,6 @@ Locator priority I follow: **id → data-testid → name → short CSS → XPath
 | A page (view) | `section[data-view="projects"]` | only the open one is not `hidden` |
 | Home: name, role, description | `hero-name-title`, `hero-role-value`, `hero-summary-text` | key skills: `hero-stack-item` |
 | Home project card | `home-project-card` | `data-project` |
-| Project filter | `projects-filter-btn` | `data-filter` (`all`, `web-ui`, `api` …), `aria-pressed` |
 | Project card (any) | `project-card` | `data-project`, `data-category` |
 | Project count | `projects-count-text` | e.g. "Showing 5 of 5 projects" |
 | Project details button | `project-details-btn` | opens `project-dialog` |

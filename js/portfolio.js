@@ -60,6 +60,8 @@ const startPortfolio = SOURCE => {
 
   /* ---------- The content ---------- */
   // One fixed shape, so two copies can be compared and saved predictably
+  // The made-up projects an earlier sample portfolio had: dropped from saved portfolios unless the person changed them
+  const OLD_SAMPLE_PROJECTS = new Set([["E-commerce regression suite", "Search, cart, checkout and account flows automated end to end and run in parallel across Chrome, Firefox and Edge."], ["Banking REST API suite", "Account, payee and transfer endpoints covered with positive, negative and authorisation checks plus schema validation."], ["BDD acceptance tests", "Business-readable Gherkin features that product owners review, backed by step definitions on Selenium."], ["Android app smoke pack", "Login, home feed and profile checks on Android emulators, run before every release build is shared."], ["Nightly test pipeline", "Jenkins and GitHub Actions jobs that spin up Selenium Grid in Docker, run the suites and publish reports."]].map(([n, s]) => `${n}|${s}`));
   const normalize = p => {
     p = p || {};
     return {
@@ -75,7 +77,7 @@ const startPortfolio = SOURCE => {
       projects: (Array.isArray(p.projects) ? p.projects : []).map(x => ({
         name: str(x?.name), type: str(x?.type) || 'Other', summary: str(x?.summary), tools: list(x?.tools),
         goal: str(x?.goal), did: list(x?.did), how: list(x?.how),
-      })).filter(x => x.name),
+      })).filter(x => x.name && !OLD_SAMPLE_PROJECTS.has(`${x.name}|${x.summary}`)),
     };
   };
   const canon = p => JSON.stringify(normalize(p));
@@ -127,6 +129,7 @@ const startPortfolio = SOURCE => {
     byId('home-projects-grid').replaceChildren(...data.projects.slice(0, 3).map((p, i) => projectCard(p, i, 'home')));
     byId('home-projects').querySelector('.headrow a').hidden = data.projects.length <= 3;
     byId('home-projects').dataset.count = String(data.projects.length);
+    byId('home-projects').classList.toggle('noprojects', !data.projects.length);
   };
 
   const renderAbout = () => {
@@ -278,21 +281,13 @@ const startPortfolio = SOURCE => {
     card.append(btns);
     return card;
   };
+  // Only the projects the person added (Edit portfolio → Add project); no type filters
   const renderProjects = () => {
-    const types = uniq(data.projects.map(p => p.type));
-    if (projFilter !== 'all' && !types.some(t => slug(t) === projFilter)) projFilter = 'all';
-    byId('projects-filter-group').replaceChildren(...['All', ...types].map(t => {
-      const f = t === 'All' ? 'all' : slug(t);
-      return el('button', { type: 'button', id: `projects-filter-${f}-btn`, 'data-testid': 'projects-filter-btn', 'data-filter': f,
-        'aria-pressed': String(f === projFilter), onclick: () => { projFilter = f; renderProjects(); } }, t);
-    }));
-    byId('projects-filter-group').hidden = types.length < 2;
-    const shown = data.projects.map((p, i) => [p, i]).filter(([p]) => projFilter === 'all' || slug(p.type) === projFilter);
-    byId('projects-grid').replaceChildren(...shown.map(([p, i]) => projectCard(p, i)));
-    byId('projects-grid').dataset.filter = projFilter;
-    setText('projects-count-text', data.projects.length
-      ? `Showing ${shown.length} of ${data.projects.length} project${data.projects.length === 1 ? '' : 's'}`
-      : 'No projects added yet.');
+    byId('projects-grid').replaceChildren(...data.projects.map((p, i) => projectCard(p, i)));
+    const n = data.projects.length;
+    setText('projects-count-text', n ? `${n} project${n === 1 ? '' : 's'}`
+      : SOURCE.mode === 'mine' ? 'No projects yet. Press Edit portfolio, then Add project, to add your first one.' : 'No projects added yet.');
+    byId('projects-count-text').dataset.empty = String(!n);
   };
 
   const projDialog = byId('project-dialog');

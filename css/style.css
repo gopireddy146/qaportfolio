@@ -722,3 +722,5 @@ body[data-edit=on] .heroedit{display:none}
 /* Contact: just the heading and the form */
 .contactwrap{max-width:760px}
 .contactwrap h2{margin-bottom:18px}
+#home-projects.noprojects{display:none !important}
+#projects-count-text[data-empty=true]{font-size:17px;color:var(--muted);margin-top:8px}
