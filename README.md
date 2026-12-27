@@ -241,9 +241,9 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 5. **Match a job description:** paste a job post to see which of its testing skills your resume mentions and which are missing. Add a missing skill only if you really have it.
 6. **Side by side:** on a computer the form and the A4 preview are always side by side. On a phone or tablet the editor starts in **Side by side** (preview on top on a phone, next to the form on a tablet), and the preview jumps to the part you are typing in and marks it for a moment. **Edit**, **Preview** and **Check** still show one at a time.
 7. **Download** opens a small menu: **PDF** or **Word (.docx)**. **Word** downloads an editable A4 Word file in the template's font, accent colour and heading style (bullets, right-aligned dates, items kept together), made in the browser with the docx library (`lib/docx/`, loaded only when pressed); it opens in Word and Google Docs. **PDF** downloads an A4 PDF file straight away (made in the browser with pdfmake, `js/pdf.js`, loaded only when pressed). It follows the template's font (Helvetica or Times), accent colour, heading style and alignment, keeps each item on one page, holds real text (ATS can read it) and is named after your name and title. If the PDF maker can't load, the print window opens instead (choose **Save as PDF**).
-7. **Copy as text** copies a plain-text version for job-portal forms. **Fill from my portfolio** (press twice) replaces details, summary, skills, experience and projects with your portfolio's.
-8. **My resumes:** open, **Duplicate** and **Delete** (press twice); rename a resume in the editor. Switching the template keeps everything you typed.
-9. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself-ask-ai-mock-interview).
+8. **Copy as text** copies a plain-text version for job-portal forms. **Fill from my portfolio** (press twice) replaces details, summary, skills, experience and projects with your portfolio's.
+9. **My resumes:** open, **Duplicate** and **Delete** (press twice); rename a resume in the editor. Switching the template keeps everything you typed.
+10. **Make it with AI** (needs a login): see [AI helpers](#ai-helpers-resume-study-plan-tell-me-about-yourself-ask-ai-mock-interview).
 
 ---
 
