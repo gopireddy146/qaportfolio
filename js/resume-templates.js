@@ -146,6 +146,16 @@ window.RESUME_TEMPLATES = [
     pages: 1, sample: FRESHER_SAMPLE,
   },
   {
+    id: 'fresher-navy', name: 'Fresher · Navy lines', level: 'beginner',
+    bestFor: 'Freshers who like a clean, formal look: the same navy-lines design as Experienced · Navy lines, with skills and projects first, then internship and education. One page.',
+    style: { font: 'calibri', size: 10, nameFont: 'arial', upperName: true, nameColor: '#17365d', heading: 'divider', headColor: '#000000',
+      accent: '#17365d', text: '#28303a', contactColor: '#5b6573', align: 'center', justify: true, skills: 'table' },
+    sections: ['summary', 'skills', 'projects', 'experience', 'education', 'certifications', 'achievements', 'languages'],
+    labels: { summary: 'Summary', skills: 'Skills', projects: 'Academic and Training Projects', experience: 'Internship' },
+    required: ['summary', 'skills', 'projects', 'education'],
+    pages: 1, sample: FRESHER_SAMPLE,
+  },
+  {
     id: 'career-switch', name: 'Career switcher', level: 'beginner',
     bestFor: 'Moving into testing from another job or a non-IT degree: training and projects first, earlier work after.',
     style: { font: 'georgia', heading: 'bar', accent: '#1e4d3a', align: 'left' },

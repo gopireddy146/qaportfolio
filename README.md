@@ -225,6 +225,7 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 |---|---|---|
 | Fresher · Skills first | Beginner: course, internship or training | Summary, Skills, Projects, Internship, Education, Certifications, Achievements, Languages |
 | Fresher · Projects first | Beginner: hands-on testing projects | Summary, Projects, Skills, Education, Certifications, Internship, Achievements, Languages |
+| Fresher · Navy lines | Beginner who wants the formal navy-lines look (same design as Experienced · Navy lines), one page | Summary, Skills, Academic and training projects, Internship, Education, Certifications, Achievements, Languages |
 | Career switcher | Beginner: moving into testing from another job | Summary, Skills, Training and certifications, Projects, Previous experience, Education, Languages |
 | Experienced · Classic | 1 to 5 years | Summary, Skills, Experience, Projects, Certifications, Education, Achievements, Languages |
 | Experienced · Navy lines | 1 to 3 years: centred navy name in capitals, a thin line between sections, black headings, justified text, skills as a two-column list (label : tools), bold dates on the right (Calibri body, Arial name) | Summary, Professional experience, Skills, Education, Projects, Certifications, Achievements, Languages |
