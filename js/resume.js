@@ -78,7 +78,10 @@
   /* ---------- The resume itself (also used for template previews and the PDF) ---------- */
   const renderPaper = (d, tpl) => {
     const s = tpl.style || {};
-    const paper = el('article', { class: `paper font-${s.font || 'arial'} head-${s.heading || 'rule'} align-${s.align || 'left'}`, style: `--accent:${s.accent || '#111'}` });
+    const extra = [s.nameFont && `name-${s.nameFont}`, s.upperName && 'upname', s.justify && 'justify', s.skills && `skills-${s.skills}`].filter(Boolean).join(' ');
+    const vars = [`--accent:${s.accent || '#111'}`, s.nameColor && `--name:${s.nameColor}`, s.headColor && `--head:${s.headColor}`, s.text && `--text:${s.text}`,
+      s.contactColor && `--contact:${s.contactColor}`, s.size && `font-size:${s.size}pt`].filter(Boolean).join(';');
+    const paper = el('article', { class: `paper font-${s.font || 'arial'} head-${s.heading || 'rule'} align-${s.align || 'left'} ${extra}`.trim(), style: vars });
     const p = d.personal || {};
     const contact = [p.phone, p.email, p.location, shortUrl(p.linkedin), shortUrl(p.github)].map(x => str(x).trim()).filter(Boolean).join('  |  ');
     paper.append(el('header', { class: 'rhead' },
@@ -94,7 +97,9 @@
       if (key === 'summary' && str(d.summary).trim()) node = sec(key, el('p', {}, d.summary.trim()));
       if (key === 'skills') {
         const rows = (d.skills || []).filter(g => str(g.items).trim());
-        if (rows.length) node = sec(key, rows.map(g => el('p', { class: 'rskill' }, str(g.label).trim() && el('b', {}, `${g.label.trim()}: `), commaList(g.items).join(', '))));
+        if (rows.length) node = sec(key, rows.map(g => (s.skills === 'table' && str(g.label).trim()
+          ? el('p', { class: 'rskill' }, el('b', {}, g.label.trim()), el('span', { class: 'rcolon' }, ':'), el('span', {}, commaList(g.items).join(', ')))
+          : el('p', { class: 'rskill' }, str(g.label).trim() && el('b', {}, `${g.label.trim()}: `), commaList(g.items).join(', ')))));
       }
       if (key === 'experience') {
         const jobs = (d.experience || []).filter(j => str(j.role).trim() || str(j.company).trim());
@@ -678,21 +683,26 @@
       const t = { text: ((tpl.labels && tpl.labels[key]) || NAMES[key] || key).toUpperCase(), bold: true, color: accent,
         fontSize: head === 'caps' ? 10.5 : 11, characterSpacing: head === 'caps' ? 0.6 : 0.4, alignment: head === 'caps' && align === 'center' ? 'center' : 'left' };
       if (head === 'bar') return [rule(1.5, accent, 0, 3), { ...t, margin: [0, 0, 0, 4] }];
+      if (head === 'divider') return [rule(0.8, '#000000', 0, 9), { ...t, fontSize: 12, characterSpacing: 0, color: s.headColor || '#000000', alignment: 'left', margin: [0, 0, 0, 5] }];
       return [{ ...t, margin: [0, 0, 0, 2] }, rule(head === 'caps' ? 1.1 : 0.75, head === 'caps' ? accent : '#8a8a8a', 0, 4)];
     };
-    const bullets = items => items.length ? { ul: items.map(x => ({ text: x, margin: [0, 1.5, 0, 0] })), markerColor: '#333333', margin: [2, 1, 0, 0] } : null;
-    const row = (left, right) => right ? { columns: [{ width: '*', text: left }, { width: 'auto', text: right, color: '#2b2b2b', margin: [10, 0, 0, 0] }] } : { text: left };
+    const just = s.justify ? 'justify' : undefined;
+    const bullets = items => items.length ? { ul: items.map(x => ({ text: x, margin: [0, 1.5, 0, 0], alignment: just })), markerColor: '#333333', margin: [2, 1, 0, 0] } : null;
+    const dateStyle = head === 'divider' ? { bold: true, color: '#000000' } : { color: '#2b2b2b' };
+    const row = (left, right) => right ? { columns: [{ width: '*', text: left }, { width: 'auto', text: right, ...dateStyle, margin: [10, 0, 0, 0] }] } : { text: left };
     const item = (parts, first) => ({ stack: parts.filter(Boolean), unbreakable: true, margin: [0, first ? 2 : 6, 0, 0] });
     const joinBits = arr => arr.map(x => str(x).trim()).filter(Boolean).join(', ');
     const content = [
-      { text: name, fontSize: 22, bold: true, alignment: align, lineHeight: 1 },
+      { text: s.upperName ? name.toUpperCase() : name, fontSize: s.nameFont ? 20 : 22, bold: true, alignment: align, lineHeight: 1, color: s.nameColor || undefined },
       str(p.title).trim() && { text: p.title.trim(), fontSize: 12, bold: true, color: accent, alignment: align, margin: [0, 3, 0, 0] },
-      contact && { text: contact, fontSize: 9.5, color: '#262626', alignment: align, margin: [0, 4, 0, 0] },
+      contact && { text: contact, fontSize: s.nameFont ? 8.5 : 9.5, color: s.contactColor || '#262626', alignment: align, margin: [0, 4, 0, s.heading === 'divider' ? 2 : 0] },
     ].filter(Boolean);
     for (const key of tpl.sections) {
       let items = [];
-      if (key === 'summary' && str(d.summary).trim()) items = [{ text: d.summary.trim() }];
-      if (key === 'skills') items = (d.skills || []).filter(g => str(g.items).trim()).map((g, i) => ({ text: [str(g.label).trim() ? { text: `${g.label.trim()}: `, bold: true } : '', commaList(g.items).join(', ')], margin: [0, i ? 2 : 0, 0, 0] }));
+      if (key === 'summary' && str(d.summary).trim()) items = [{ text: d.summary.trim(), alignment: just }];
+      if (key === 'skills') items = (d.skills || []).filter(g => str(g.items).trim()).map((g, i) => (s.skills === 'table' && str(g.label).trim()
+        ? { columns: [{ width: 110, text: g.label.trim(), bold: true }, { width: 10, text: ':' }, { width: '*', text: commaList(g.items).join(', ') }], margin: [0, i ? 4 : 0, 0, 0] }
+        : { text: [str(g.label).trim() ? { text: `${g.label.trim()}: `, bold: true } : '', commaList(g.items).join(', ')], margin: [0, i ? 2 : 0, 0, 0] }));
       if (key === 'experience') items = (d.experience || []).filter(j => str(j.role).trim() || str(j.company).trim()).map((j, i) => item([
         row([{ text: str(j.role).trim(), bold: true }, joinBits([j.company, j.location]) ? `, ${joinBits([j.company, j.location])}` : ''], [str(j.start).trim(), j.current ? 'Present' : str(j.end).trim()].filter(Boolean).join(' \u2013 ')),
         bullets(lines(j.bullets))], i === 0));
@@ -711,11 +721,11 @@
       if (key === 'languages' && str(d.languages).trim()) items = [{ text: commaList(d.languages).join(', ') }];
       if (!items.length) continue;
       // The heading stays with the first item; each item stays in one piece
-      content.push({ stack: [...heading(key), items[0]], unbreakable: true, margin: [0, 10, 0, 0] }, ...items.slice(1));
+      content.push({ stack: [...heading(key), items[0]], unbreakable: true, margin: [0, head === 'divider' ? 9 : 10, 0, 0] }, ...items.slice(1));
     }
     return {
       pageSize: 'A4', pageMargins: [42.5, 39.7, 42.5, 39.7], content,
-      defaultStyle: { font: serif ? 'Times' : 'Helvetica', fontSize: s.font === 'times' ? 11 : 10.5, lineHeight: 1.18, color: '#141414' },
+      defaultStyle: { font: serif ? 'Times' : 'Helvetica', fontSize: s.size || (s.font === 'times' ? 11 : 10.5), lineHeight: 1.18, color: s.text || '#141414' },
       info: { title: `${name} - Resume`, author: name, subject: str(p.title).trim() || 'Resume', creator: 'QA Portfolio resume builder' },
     };
   };
@@ -750,7 +760,9 @@
   const resumeDocx = (d, tpl, D) => {
     const s = tpl.style || {};
     const font = { arial: 'Arial', calibri: 'Calibri', georgia: 'Georgia', times: 'Times New Roman' }[s.font || 'arial'] || 'Arial';
-    const size = s.font === 'times' ? 22 : 21;                 // half-points
+    const size = s.size ? Math.round(s.size * 2) : s.font === 'times' ? 22 : 21;   // half-points
+    const just = s.justify ? D.AlignmentType.JUSTIFIED : undefined;
+    const nameFont = s.nameFont === 'arial' ? 'Arial' : undefined;
     const accent = (s.accent || '#111111').replace('#', '');
     const center = s.align === 'center';
     const head = s.heading || 'rule';
@@ -761,23 +773,28 @@
     const P = (children, o = {}) => new D.Paragraph({ children, ...o });
     const joinBits = arr => arr.map(x => str(x).trim()).filter(Boolean).join(', ');
     const out = [
-      P([R(str(p.name).trim() || 'Your Name', { bold: true, size: 44 })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { line: 240 } }),
+      P([R(str(p.name).trim() || 'Your Name', { bold: true, size: nameFont ? 40 : 44, font: nameFont, allCaps: !!s.upperName, color: (s.nameColor || '').replace('#', '') || undefined })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { line: 240 } }),
     ];
     if (str(p.title).trim()) out.push(P([R(p.title.trim(), { bold: true, size: 24, color: accent })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { before: 60 } }));
-    if (contact) out.push(P([R(contact, { size: 19, color: '262626' })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { before: 80 } }));
+    if (contact) out.push(P([R(contact, { size: nameFont ? 17 : 19, font: nameFont, color: (s.contactColor || '#262626').replace('#', '') })], { alignment: center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT, spacing: { before: 80 } }));
     const heading = key => {
+      if (head === 'divider') return P([R(((tpl.labels && tpl.labels[key]) || NAMES[key] || key).toUpperCase(), { bold: true, size: 24, color: (s.headColor || '#000000').replace('#', '') })],
+        { border: { top: { style: D.BorderStyle.SINGLE, size: 6, color: '000000', space: 9 } }, keepNext: true, keepLines: true, spacing: { before: 200, after: 100 } });
       const line = head === 'bar' ? { top: { style: D.BorderStyle.SINGLE, size: 12, color: accent, space: 3 } }
         : { bottom: { style: D.BorderStyle.SINGLE, size: head === 'caps' ? 9 : 6, color: head === 'caps' ? accent : '8A8A8A', space: 2 } };
       return P([R(((tpl.labels && tpl.labels[key]) || NAMES[key] || key).toUpperCase(), { bold: true, size: head === 'caps' ? 21 : 22, color: accent, characterSpacing: head === 'caps' ? 12 : 8 })],
         { border: line, keepNext: true, keepLines: true, spacing: { before: 200, after: 80 }, alignment: head === 'caps' && center ? D.AlignmentType.CENTER : D.AlignmentType.LEFT });
     };
-    const bullet = (children, last) => P(children, { numbering: { reference: 'dots', level: 0 }, spacing: { before: 30 }, keepNext: !last, keepLines: true });
-    const row = (left, right, first, keep = true) => P([...left, ...(right ? [R(`\t${right}`, { color: '2B2B2B' })] : [])],
+    const bullet = (children, last) => P(children, { numbering: { reference: 'dots', level: 0 }, spacing: { before: 30 }, keepNext: !last, keepLines: true, alignment: just });
+    const dateRun = right => (head === 'divider' ? R(`\t${right}`, { bold: true, color: '000000' }) : R(`\t${right}`, { color: '2B2B2B' }));
+    const row = (left, right, first, keep = true) => P([...left, ...(right ? [dateRun(right)] : [])],
       { tabStops: [{ type: D.TabStopType.RIGHT, position: W }], spacing: { before: first ? 40 : 120 }, keepNext: keep, keepLines: true });
     for (const key of tpl.sections) {
       const body = [];
-      if (key === 'summary' && str(d.summary).trim()) body.push(P([R(d.summary.trim())]));
-      if (key === 'skills') (d.skills || []).filter(g => str(g.items).trim()).forEach((g, i) => body.push(P([...(str(g.label).trim() ? [R(`${g.label.trim()}: `, { bold: true })] : []), R(commaList(g.items).join(', '))], { spacing: { before: i ? 40 : 0 } })));
+      if (key === 'summary' && str(d.summary).trim()) body.push(P([R(d.summary.trim())], { alignment: just }));
+      if (key === 'skills') (d.skills || []).filter(g => str(g.items).trim()).forEach((g, i) => body.push(s.skills === 'table' && str(g.label).trim()
+        ? P([R(g.label.trim(), { bold: true }), R('\t:\t'), R(commaList(g.items).join(', '))], { tabStops: [{ type: D.TabStopType.LEFT, position: 2100 }, { type: D.TabStopType.LEFT, position: 2350 }], indent: { left: 2350, hanging: 2350 }, spacing: { before: i ? 80 : 0 } })
+        : P([...(str(g.label).trim() ? [R(`${g.label.trim()}: `, { bold: true })] : []), R(commaList(g.items).join(', '))], { spacing: { before: i ? 40 : 0 } })));
       if (key === 'experience') (d.experience || []).filter(j => str(j.role).trim() || str(j.company).trim()).forEach((j, i) => {
         const pts = lines(j.bullets);
         body.push(row([R(str(j.role).trim(), { bold: true }), R(joinBits([j.company, j.location]) ? `, ${joinBits([j.company, j.location])}` : '')],
@@ -805,7 +822,7 @@
     const name = str(p.name).trim() || 'Your Name';
     return new D.Document({
       creator: 'QA Portfolio resume builder', title: `${name} - Resume`, subject: str(p.title).trim() || 'Resume',
-      styles: { default: { document: { run: { font, size, color: '141414' }, paragraph: { spacing: { line: 264, before: 0, after: 0 } } } } },
+      styles: { default: { document: { run: { font, size, color: (s.text || '#141414').replace('#', '') }, paragraph: { spacing: { line: 264, before: 0, after: 0 } } } } },
       numbering: { config: [{ reference: 'dots', levels: [{ level: 0, format: D.LevelFormat.BULLET, text: '\u2022', alignment: D.AlignmentType.LEFT,
         style: { paragraph: { indent: { left: 300, hanging: 200 } }, run: { color: '333333' } } }] }] },
       sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 794, bottom: 794, left: 850, right: 850 } } }, children: out }],

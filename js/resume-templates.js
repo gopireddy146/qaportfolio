@@ -164,6 +164,16 @@ window.RESUME_TEMPLATES = [
     pages: 2, sample: EXPERIENCED_SAMPLE,
   },
   {
+    id: 'experienced-navy', name: 'Experienced · Navy lines', level: 'experienced',
+    bestFor: '1 to 3 years. A centred navy name, a thin line between sections, justified text and skills in a neat two-column list.',
+    style: { font: 'calibri', size: 10, nameFont: 'arial', upperName: true, nameColor: '#17365d', heading: 'divider', headColor: '#000000',
+      accent: '#17365d', text: '#28303a', contactColor: '#5b6573', align: 'center', justify: true, skills: 'table' },
+    sections: ['summary', 'experience', 'skills', 'education', 'projects', 'certifications', 'achievements', 'languages'],
+    labels: { summary: 'Summary', experience: 'Professional Experience', skills: 'Skills' },
+    required: ['summary', 'skills', 'experience', 'education'],
+    pages: 2, sample: EXPERIENCED_SAMPLE,
+  },
+  {
     id: 'experienced-sdet', name: 'Automation / SDET', level: 'experienced',
     bestFor: 'Automation engineers and SDETs: tools first, then framework work with measurable results.',
     style: { font: 'calibri', heading: 'bar', accent: '#7a1712', align: 'left' },

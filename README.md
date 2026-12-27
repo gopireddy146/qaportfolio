@@ -227,6 +227,7 @@ They follow what recruiters and applicant tracking systems (ATS) look for:
 | Fresher · Projects first | Beginner: hands-on testing projects | Summary, Projects, Skills, Education, Certifications, Internship, Achievements, Languages |
 | Career switcher | Beginner: moving into testing from another job | Summary, Skills, Training and certifications, Projects, Previous experience, Education, Languages |
 | Experienced · Classic | 1 to 5 years | Summary, Skills, Experience, Projects, Certifications, Education, Achievements, Languages |
+| Experienced · Navy lines | 1 to 3 years: centred navy name in capitals, a thin line between sections, black headings, justified text, skills as a two-column list (label : tools), bold dates on the right (Calibri body, Arial name) | Summary, Professional experience, Skills, Education, Projects, Certifications, Achievements, Languages |
 | Automation / SDET | Automation engineers | Summary, Technical skills, Experience, Key projects, Certifications, Education, Achievements |
 | Senior / Test lead | 5+ years, leading testers | Summary, Key achievements, Experience, Core skills, Certifications, Education, Languages |
 

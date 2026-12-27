@@ -169,3 +169,20 @@ body:not([data-pane=check]) .checkcard{display:none}
 .dlmenu button span{color:var(--muted)}
 .dlmenu button:hover,.dlmenu button:focus-visible{background:var(--soft)}
 @media print{.dlmenu{display:none!important}}
+
+/* Extra template looks (Experienced · Navy lines) */
+.paper[style*="--text"]{color:var(--text)}
+.paper .rname{color:var(--name,inherit)}
+.paper.name-arial .rname,.paper.name-arial .rtitle,.paper.name-arial .rcontact,.paper.name-arial .rleft b{font-family:Arial,"Helvetica Neue",Helvetica,"Liberation Sans",sans-serif}
+.paper.name-arial .rname{font-size:20pt}
+.paper.name-arial .rleft b{font-size:.95em}
+.paper.upname .rname{text-transform:uppercase;letter-spacing:.01em}
+.paper .rcontact{color:var(--contact,#262626)}
+.paper.name-arial .rcontact{font-size:8.5pt}
+.head-divider .rhead{padding-bottom:2pt}
+.head-divider .rsec{margin-top:9pt;padding-top:9pt;border-top:.8pt solid #000}
+.paper.head-divider .rsec h2{color:var(--head,#000);font-size:12pt;letter-spacing:0;margin-bottom:5pt}
+.head-divider .rdate{font-weight:700;color:#000}
+.paper.justify .rsec > p:not(.rrow):not(.rskill),.paper.justify li{text-align:justify}
+.paper.skills-table .rskill{display:grid;grid-template-columns:10.5em .9em 1fr;column-gap:2pt}
+.paper.skills-table .rskill + .rskill{margin-top:4pt}
