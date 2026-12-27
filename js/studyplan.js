@@ -256,7 +256,7 @@ const show = fresh => {
     $('plan-result-title').focus({ preventScroll: true });
     $('plan-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
     if (plan.format === 'excel') { downloadExcel(); status('Your plan is ready, and the Excel file is downloading. Tick each day when you finish it.'); }
-    else if (plan.format === 'pdf') status('Your plan is ready. Press Download PDF, then choose “Save as PDF” in the print window.');
+    else if (plan.format === 'pdf') { $('plan-pdf-btn').click(); }
     else status('Your plan is ready. Tick each day when you finish it; ticks stay in this browser.');
   }
 };
@@ -287,12 +287,58 @@ const downloadExcel = () => {
   X.writeFile(wb, fileName('xlsx'));
 };
 $('plan-excel-btn').addEventListener('click', () => { downloadExcel(); status('Excel file downloaded.'); });
-$('plan-pdf-btn').addEventListener('click', () => {
+// PDF: a real file, made with pdfmake (falls back to the print window if it can't load)
+const planPdf = () => {
+  const t = plan.split, weeks = plan.phases.reduce((a, p) => a + p.weeks, 0);
+  const th = x => ({ text: x, bold: true, fontSize: 8.5, color: '#555555', fillColor: '#f1f1f1' });
+  const content = [
+    { text: plan.title, fontSize: 18, bold: true },
+    plan.summary && { text: plan.summary, margin: [0, 4, 0, 0] },
+    { text: `${weeks} week${weeks === 1 ? '' : 's'} · ${plan.days.length} days · ${hm(plan.mins)} a day: ${t.revise} min revise, ${t.learn} min learn, ${t.task} min task · last day of each week is a review day`, fontSize: 9, color: '#555555', margin: [0, 4, 0, 10] },
+    { text: 'Phases', fontSize: 12, bold: true, margin: [0, 0, 0, 4] },
+    { table: { headerRows: 1, widths: ['30%', 'auto', '*'], body: [[th('Phase'), th('Weeks'), th('You’re done when')],
+      ...plan.phases.map((p, i) => [{ text: `${i + 1}. ${p.name}`, bold: true }, { text: weekRange(plan.phases, i).replace(/^Weeks? /, '') }, { text: p.goal }])] },
+      layout: 'lightHorizontalLines', margin: [0, 0, 0, 6] },
+  ].filter(Boolean);
+  const byWeek = new Map();
+  plan.days.forEach(d => { if (!byWeek.has(d.week)) byWeek.set(d.week, []); byWeek.get(d.week).push(d); });
+  for (const [w, list] of byWeek) {
+    content.push({ stack: [
+      { text: [`Week ${w}  `, { text: plan.phases[list[0].phase].name, bold: false, color: '#555555', fontSize: 10 }], fontSize: 12, bold: true, margin: [0, 10, 0, 4] },
+      { table: { headerRows: 1, dontBreakRows: true, widths: [44, '*', '*', '*', 30], body: [
+        [th('Day'), th(`Revise · ${t.revise} min`), th(`Learn · ${t.learn} min`), th(`Task · ${t.task} min`), th('Done')],
+        ...list.map(d => [d.review ? `Day ${d.day}\nReview` : `Day ${d.day}`, d.revise, d.learn, d.task, plan.done[d.day] ? 'Yes' : '']
+          .map((x, i) => ({ text: x, bold: i === 0, fillColor: d.review ? '#f6f6f6' : undefined }))),
+      ] }, layout: { hLineColor: () => '#dddddd', vLineColor: () => '#dddddd', paddingTop: () => 3, paddingBottom: () => 3 } },
+    ], unbreakable: list.length <= 7 });
+  }
+  return {
+    pageSize: 'A4', pageMargins: [36, 36, 36, 40], content,
+    defaultStyle: { font: 'Helvetica', fontSize: 9, lineHeight: 1.15, color: '#1a1a1a' },
+    footer: (page, pages) => ({ text: `${plan.title} · page ${page} of ${pages}`, fontSize: 8, color: '#888888', alignment: 'center', margin: [0, 12, 0, 0] }),
+    info: { title: plan.title, subject: 'Study plan', creator: 'QA Portfolio study plan' },
+  };
+};
+const printPlan = () => {
   const old = document.title;
   document.title = fileName('pdf').replace(/\.pdf$/, '');
-  status('In the print window, choose “Save as PDF” as the printer.');
   window.print();
   document.title = old;
+};
+$('plan-pdf-btn').addEventListener('click', async () => {
+  const btn = $('plan-pdf-btn');
+  if (!window.qaPdf) { status('In the print window, choose “Save as PDF” as the printer.'); printPlan(); return; }
+  btn.disabled = true;
+  status('Making your PDF…');
+  try {
+    await window.qaPdf.download(planPdf(), fileName('pdf').replace(/\.pdf$/, ''));
+    status('PDF downloaded.');
+  } catch (e) {
+    console.warn('PDF', e);
+    status('The PDF maker didn’t load, so the print window opened instead: choose “Save as PDF” as the printer.');
+    printPlan();
+  }
+  btn.disabled = false;
 });
 $('plan-new-btn').addEventListener('click', () => {
   $('plan-result').hidden = true;

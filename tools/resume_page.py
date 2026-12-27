@@ -237,6 +237,7 @@ html = f'''<!DOCTYPE html>
   <script src="../js/profile-data.js"></script>
   <script src="../js/menu.js"></script>
   <script src="../js/resume-templates.js"></script>
+  <script src="../js/pdf.js"></script>
   <script src="../js/resume.js"></script>
   <script src="../js/voice.js"></script>
   <script type="module" src="../js/resume-ai.js"></script>

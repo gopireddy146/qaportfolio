@@ -661,16 +661,89 @@
     }
   });
 
-  // Download PDF: the browser's print window, set to A4 with only the resume; choose "Save as PDF"
-  byId('resume-pdf-btn').addEventListener('click', () => {
+  // Download PDF: a real PDF file (text that job sites can read), built from the resume with pdfmake.
+  // The look follows the template: font, accent colour, heading style, alignment.
+  const resumePdf = (d, tpl) => {
+    const s = tpl.style || {};
+    const serif = /georgia|times/.test(s.font || '');
+    const accent = s.accent || '#111111';
+    const align = s.align === 'center' ? 'center' : 'left';
+    const head = s.heading || 'rule';
+    const W = 595.28 - 2 * 42.5;                       // A4 width less 15 mm margins, in points
+    const p = d.personal || {};
+    const name = str(p.name).trim() || 'Your Name';
+    const contact = [p.phone, p.email, p.location, shortUrl(p.linkedin), shortUrl(p.github)].map(x => str(x).trim()).filter(Boolean).join('  |  ');
+    const rule = (w, color, top = 0, bottom = 0) => ({ canvas: [{ type: 'line', x1: 0, y1: 0, x2: W, y2: 0, lineWidth: w, lineColor: color }], margin: [0, top, 0, bottom] });
+    const heading = key => {
+      const t = { text: ((tpl.labels && tpl.labels[key]) || NAMES[key] || key).toUpperCase(), bold: true, color: accent,
+        fontSize: head === 'caps' ? 10.5 : 11, characterSpacing: head === 'caps' ? 0.6 : 0.4, alignment: head === 'caps' && align === 'center' ? 'center' : 'left' };
+      if (head === 'bar') return [rule(1.5, accent, 0, 3), { ...t, margin: [0, 0, 0, 4] }];
+      return [{ ...t, margin: [0, 0, 0, 2] }, rule(head === 'caps' ? 1.1 : 0.75, head === 'caps' ? accent : '#8a8a8a', 0, 4)];
+    };
+    const bullets = items => items.length ? { ul: items.map(x => ({ text: x, margin: [0, 1.5, 0, 0] })), markerColor: '#333333', margin: [2, 1, 0, 0] } : null;
+    const row = (left, right) => right ? { columns: [{ width: '*', text: left }, { width: 'auto', text: right, color: '#2b2b2b', margin: [10, 0, 0, 0] }] } : { text: left };
+    const item = (parts, first) => ({ stack: parts.filter(Boolean), unbreakable: true, margin: [0, first ? 2 : 6, 0, 0] });
+    const joinBits = arr => arr.map(x => str(x).trim()).filter(Boolean).join(', ');
+    const content = [
+      { text: name, fontSize: 22, bold: true, alignment: align, lineHeight: 1 },
+      str(p.title).trim() && { text: p.title.trim(), fontSize: 12, bold: true, color: accent, alignment: align, margin: [0, 3, 0, 0] },
+      contact && { text: contact, fontSize: 9.5, color: '#262626', alignment: align, margin: [0, 4, 0, 0] },
+    ].filter(Boolean);
+    for (const key of tpl.sections) {
+      let items = [];
+      if (key === 'summary' && str(d.summary).trim()) items = [{ text: d.summary.trim() }];
+      if (key === 'skills') items = (d.skills || []).filter(g => str(g.items).trim()).map((g, i) => ({ text: [str(g.label).trim() ? { text: `${g.label.trim()}: `, bold: true } : '', commaList(g.items).join(', ')], margin: [0, i ? 2 : 0, 0, 0] }));
+      if (key === 'experience') items = (d.experience || []).filter(j => str(j.role).trim() || str(j.company).trim()).map((j, i) => item([
+        row([{ text: str(j.role).trim(), bold: true }, joinBits([j.company, j.location]) ? `, ${joinBits([j.company, j.location])}` : ''], [str(j.start).trim(), j.current ? 'Present' : str(j.end).trim()].filter(Boolean).join(' \u2013 ')),
+        bullets(lines(j.bullets))], i === 0));
+      if (key === 'projects') items = (d.projects || []).filter(x => str(x.name).trim()).map((x, i) => item([
+        row([{ text: x.name.trim(), bold: true }, str(x.context).trim() ? `  |  ${x.context.trim()}` : '']),
+        str(x.tools).trim() && { text: `Tools: ${commaList(x.tools).join(', ')}`, italics: true, fontSize: 9.8, color: '#333333' },
+        bullets(lines(x.bullets))], i === 0));
+      if (key === 'education') items = (d.education || []).filter(x => str(x.degree).trim()).map((x, i) => item([
+        row([{ text: x.degree.trim(), bold: true }, joinBits([x.school, x.location]) ? `, ${joinBits([x.school, x.location])}` : ''], str(x.year).trim()),
+        str(x.score).trim() && { text: x.score.trim(), fontSize: 9.8, color: '#333333' }], i === 0));
+      if (key === 'certifications') {
+        const cs = (d.certifications || []).filter(x => str(x.name).trim());
+        if (cs.length) items = [{ ul: cs.map(x => ({ text: [{ text: x.name.trim(), bold: true }, joinBits([x.issuer, x.year]) ? `, ${joinBits([x.issuer, x.year])}` : ''], margin: [0, 1.5, 0, 0] })), markerColor: '#333333', margin: [2, 0, 0, 0] }];
+      }
+      if (key === 'achievements' && lines(d.achievements).length) items = [bullets(lines(d.achievements))];
+      if (key === 'languages' && str(d.languages).trim()) items = [{ text: commaList(d.languages).join(', ') }];
+      if (!items.length) continue;
+      // The heading stays with the first item; each item stays in one piece
+      content.push({ stack: [...heading(key), items[0]], unbreakable: true, margin: [0, 10, 0, 0] }, ...items.slice(1));
+    }
+    return {
+      pageSize: 'A4', pageMargins: [42.5, 39.7, 42.5, 39.7], content,
+      defaultStyle: { font: serif ? 'Times' : 'Helvetica', fontSize: s.font === 'times' ? 11 : 10.5, lineHeight: 1.18, color: '#141414' },
+      info: { title: `${name} - Resume`, author: name, subject: str(p.title).trim() || 'Resume', creator: 'QA Portfolio resume builder' },
+    };
+  };
+  const printResume = () => {
     const p = current.data.personal;
     const before = document.title;
     document.title = `${str(p.name).trim() || 'Resume'} - ${str(p.title).trim() || 'Resume'}`.replace(/[\\/:*?"<>|]+/g, ' ').trim();
     const restore = () => { document.title = before; window.removeEventListener('afterprint', restore); };
     window.addEventListener('afterprint', restore);
-    setStatus('In the print window, choose “Save as PDF” as the printer, then Save.');
     window.print();
     setTimeout(restore, 1000);
+  };
+  byId('resume-pdf-btn').addEventListener('click', async () => {
+    const btn = byId('resume-pdf-btn');
+    const p = current.data.personal;
+    const file = `${str(p.name).trim() || 'Resume'} - ${str(p.title).trim() || 'Resume'}`;
+    if (!window.qaPdf) { setStatus('In the print window, choose “Save as PDF” as the printer, then Save.'); printResume(); return; }
+    btn.disabled = true;
+    setStatus('Making your PDF…');
+    try {
+      await window.qaPdf.download(resumePdf(current.data, tplById(current.template)), file);
+      setStatus(`Downloaded “${window.qaPdf.safeName(file)}”. It holds real text, so job sites can read it.`);
+    } catch (e) {
+      console.warn('PDF', e);
+      setStatus('The PDF maker didn’t load, so the print window opened instead: choose “Save as PDF” as the printer, then Save.');
+      printResume();
+    }
+    btn.disabled = false;
   });
 
   /* ---------- For "Make it with AI" (js/resume-ai.js) ---------- */

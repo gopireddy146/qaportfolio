@@ -69,7 +69,7 @@ body = f'''    <section class="band" aria-labelledby="plan-title">
 
 html = page(title='Study plan', desc='Make a day-by-day study plan with AI: type or say what you want to learn, then download it as Excel or PDF.',
             active='studyplan', body=body, gate=True,
-            scripts='  <script src="../lib/xlsx.mini.min.js"></script>\n  <script type="module" src="../js/studyplan.js"></script>')
+            scripts='  <script src="../lib/xlsx.mini.min.js"></script>\n  <script src="../js/pdf.js"></script>\n  <script type="module" src="../js/studyplan.js"></script>')
 os.makedirs(os.path.join(ROOT, 'studyplan'), exist_ok=True)
 open(os.path.join(ROOT, 'studyplan', 'index.html'), 'w').write(html)
 print('studyplan/index.html written')
