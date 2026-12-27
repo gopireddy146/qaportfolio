@@ -77,7 +77,7 @@ try { workingModel = sessionStorage.getItem('qa-ai-model'); } catch { /* no stor
 
 /**
  * Ask for JSON. task: a short name (shown to the model, handy in tests); prompt: the request;
- * schema: built with Schema; opts.system: standing instructions; opts.temperature.
+ * schema: built with Schema; opts.system: standing instructions; opts.temperature; opts.files: [{ mimeType, data (base64) }].
  */
 export async function askJSON(task, prompt, schema, opts = {}) {
   await ready();
@@ -91,7 +91,9 @@ export async function askJSON(task, prompt, schema, opts = {}) {
     });
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await m.generateContent(`TASK: ${task}\n\n${prompt}`);
+        // opts.files: [{ mimeType, data }] sent with the prompt (a PDF or a picture, as base64)
+        const req = opts.files?.length ? [`TASK: ${task}\n\n${prompt}`, ...opts.files.map(f => ({ inlineData: { mimeType: f.mimeType, data: f.data } }))] : `TASK: ${task}\n\n${prompt}`;
+        const res = await m.generateContent(req);
         const out = JSON.parse(res.response.text());
         if (workingModel !== model) { workingModel = model; try { sessionStorage.setItem('qa-ai-model', model); } catch { /* fine */ } }
         return out;

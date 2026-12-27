@@ -35,8 +35,8 @@ let step = 0;
 let result = null;
 
 /* ---------- Tabs ---------- */
-const tabs = { ask: $('resume-ai-ask-tab'), text: $('resume-ai-text-tab') };
-const panels = { ask: $('resume-ai-ask-panel'), text: $('resume-ai-text-panel') };
+const tabs = { ask: $('resume-ai-ask-tab'), text: $('resume-ai-text-tab'), jd: $('resume-ai-jd-tab') };
+const panels = { ask: $('resume-ai-ask-panel'), text: $('resume-ai-text-panel'), jd: $('resume-ai-jd-panel') };
 const selectTab = (name, focusTab = false) => {
   for (const k of Object.keys(tabs)) {
     tabs[k].setAttribute('aria-selected', String(k === name));
@@ -50,7 +50,8 @@ Object.entries(tabs).forEach(([name, btn]) => {
   btn.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    selectTab(name === 'ask' ? 'text' : 'ask', true);
+    const order = Object.keys(tabs), i = order.indexOf(name);
+    selectTab(order[(i + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length], true);
   });
 });
 
@@ -308,4 +309,139 @@ $('resume-jd-ai-add-btn').addEventListener('click', () => {
 $('resume-jd-ai-use-summary-btn').addEventListener('click', () => {
   rb.apply({ summary: $('resume-jd-ai-summary').textContent });
   $('resume-jd-ai-status').textContent = 'Summary replaced. You can still change it in the form.';
+});
+
+
+/* ============================================================
+   From a job post: paste or upload the job description, and the AI
+   makes a starting resume for that job (its skills and tools, a summary
+   and points that match it). Personal details and every [ … ] are
+   placeholders to replace; the resume check flags any that are left.
+   Files: PDF and pictures go to the AI as they are; Word (.docx) and
+   text files are read here.
+   ============================================================ */
+let jdFile = null;     // { name, mimeType, data } or { name, text }
+const jdFileName = $('resume-ai-jd-file-name');
+const showJdFile = () => {
+  jdFileName.textContent = jdFile ? `Added: ${jdFile.name}` : 'PDF, Word (.docx), text, or a screenshot';
+  $('resume-ai-jd-file-remove-btn').hidden = !jdFile;
+};
+const toBase64 = buf => {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+// The text of a .docx: a zip file whose word/document.xml holds the text
+const docxText = async buf => {
+  const v = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('not a zip');
+  let p = v.getUint32(eocd + 16, true);
+  const n = v.getUint16(eocd + 10, true);
+  for (let k = 0; k < n; k++) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true);
+    const nameLen = v.getUint16(p + 28, true), extra = v.getUint16(p + 30, true), comment = v.getUint16(p + 32, true), local = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
+    if (name === 'word/document.xml') {
+      const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+      const raw = u8.subarray(start, start + size);
+      const xml = method === 0 ? new TextDecoder().decode(raw)
+        : await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      return xml.replace(/<w:tab\/>/g, '\t').replace(/<\/w:p>/g, '\n').replace(/<[^>]+>/g, '')
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    p += 46 + nameLen + extra + comment;
+  }
+  throw new Error('no document.xml');
+};
+$('resume-ai-jd-file-input').addEventListener('change', async e => {
+  const f = e.target.files?.[0];
+  e.target.value = '';
+  if (!f) return;
+  alertBox('');
+  if (f.size > 10 * 1024 * 1024) { alertBox('That file is over 10 MB. Paste the text instead, or upload a smaller file.'); return; }
+  try {
+    const buf = await f.arrayBuffer();
+    const type = f.type || '';
+    if (type === 'application/pdf' || /\.pdf$/i.test(f.name)) jdFile = { name: f.name, mimeType: 'application/pdf', data: toBase64(buf) };
+    else if (/^image\/(png|jpe?g|webp|heic|heif)$/.test(type)) jdFile = { name: f.name, mimeType: type, data: toBase64(buf) };
+    else if (/\.docx$/i.test(f.name)) jdFile = { name: f.name, text: await docxText(buf) };
+    else if (/^text\//.test(type) || /\.txt$/i.test(f.name)) jdFile = { name: f.name, text: new TextDecoder().decode(buf) };
+    else { alertBox('Upload a PDF, a Word (.docx) file, a text file or a screenshot.'); return; }
+    if (jdFile.text !== undefined && jdFile.text.trim().split(/\s+/).length < 15) { jdFile = null; alertBox('That file has almost no text. Paste the job description instead.'); }
+  } catch {
+    jdFile = null;
+    alertBox('That file couldn’t be read. Paste the job description instead.');
+  }
+  showJdFile();
+});
+$('resume-ai-jd-file-remove-btn').addEventListener('click', () => { jdFile = null; showJdFile(); $('resume-ai-jd-input').focus(); });
+
+const JD_DRAFT_SYSTEM = `You write first drafts of resumes for software testing (QA) job seekers, aimed at one job description, so that an ATS finds the job's keywords.
+Use the job's own words for skills and tools. Write in clear English.
+The person will put in their own details, so every personal fact is a placeholder in square brackets, e.g. [Company name], [Start date], [number], [College name].
+Never invent real companies, colleges, dates, numbers or certificates the person may not have.`;
+const jdSchema2 = () => S.object({ properties: { title: str(), resume: resumeSchema(), fill: S.array({ items: str() }) } });
+let jdDraft = null;
+$('resume-ai-jd-btn').addEventListener('click', async () => {
+  const pasted = $('resume-ai-jd-input').value.trim();
+  const jdText = [pasted, jdFile?.text || ''].filter(Boolean).join('\n\n');
+  const inline = jdFile?.data ? [{ mimeType: jdFile.mimeType, data: jdFile.data }] : [];
+  if (!inline.length && jdText.split(/\s+/).filter(Boolean).length < 15) {
+    alertBox('Paste the job description (the whole post works best), or upload it.');
+    $('resume-ai-jd-input').focus();
+    return;
+  }
+  const level = $('resume-ai-jd-level-select').value;
+  alertBox('');
+  $('resume-ai-jd-result').hidden = true;
+  busy(true);
+  $('resume-ai-jd-btn').disabled = true;
+  try {
+    jdDraft = await askJSON('resume-jd', `Make a first-draft resume for a ${level === 'fresher' ? 'fresher (no job experience yet; course, internship or training projects)' : 'tester with some years of experience'} applying for this job.
+${jdText ? `JOB DESCRIPTION:\n"""\n${jdText.slice(0, 12000)}\n"""` : 'The job description is in the attached file.'}
+
+Return:
+- title: the job title from the post
+- resume:
+  - personal: name "Your Name", email "you@example.com", phone "+91 00000 00000", location "Your city", linkedin and github "", title = the job title
+  - summary: 2 to 4 lines (35 to 80 words) aimed at this job, with the job's main skills; use placeholders like [X years] or [your degree] for personal facts
+  - skills: 3 to 6 groups (e.g. Testing, Automation, API and database, Tools, Process) holding the skills and tools the job asks for, in its words
+  - ${level === 'fresher' ? 'experience: one internship with role "QA Intern", company "[Company name]", start "[Start]", end "[End]" and 2 points, or [] if the job is for freshers with no internship' : 'experience: 2 jobs with titles that fit the job (e.g. QA Engineer), company "[Company name]", start "[Start]", end "[End]" (current true for the first), 3 to 4 points each that match the job\'s duties, with [number] where a result goes'}
+  - projects: ${level === 'fresher' ? '2' : '1'} testing project(s) using the job's tools, name and context generic (e.g. "E-commerce Website Testing", "[Course or training] project"), 2 to 3 points each with [number] where a result goes
+  - education: one entry with degree "[Your degree, branch]", school "[College name]", year "[Year]", score ""
+  - certifications: only ones the job names (e.g. ISTQB), else []
+  - achievements "" and languages ""
+  Points start with an action verb, one per line, no bullet symbols.
+- fill: 3 to 5 short reminders of what the person must change before sending it (replace the sample name, email and phone; every [ … ]; remove any skill they haven't used)`,
+      jdSchema2(), { system: JD_DRAFT_SYSTEM, temperature: 0.5, files: inline });
+  } catch (e) {
+    busy(false);
+    $('resume-ai-jd-btn').disabled = false;
+    alertBox(e.message);
+    return;
+  }
+  busy(false);
+  $('resume-ai-jd-btn').disabled = false;
+  preview($('resume-ai-jd-preview'), jdDraft.resume || {});
+  $('resume-ai-jd-fill').replaceChildren(...[...(jdDraft.fill || []), 'Keep only the skills you really know: interviewers ask about every one.'].filter(Boolean).map(x => node('li', x)));
+  $('resume-ai-jd-result').hidden = false;
+  $('resume-ai-jd-result-title').focus();
+  $('resume-ai-jd-result-title').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  jdDraft.jdText = jdText;
+});
+$('resume-ai-jd-use-btn').addEventListener('click', () => {
+  if (!jdDraft?.resume || !rb.apply(jdDraft.resume)) { alertBox('Open a resume first, then try again.'); return; }
+  // Keep the job post in the job-match box, so the match check uses it too
+  const box = document.getElementById('resume-jd-input');
+  if (box && jdDraft.jdText) { box.value = jdDraft.jdText.slice(0, 8000); box.dispatchEvent(new Event('input', { bubbles: true })); }
+  dlg.close();
+  rb.setStatus('Draft filled from the job post. Replace the sample name, email and phone and every [ … ] with your real details, and remove any skill you haven’t used.');
+});
+// Start the level from the template that's open
+$('resume-ai-btn').addEventListener('click', () => {
+  const t = (window.RESUME_TEMPLATES || []).find(x => x.id === rb?.current()?.template);
+  if (t) $('resume-ai-jd-level-select').value = t.level === 'experienced' ? 'experienced' : 'fresher';
 });

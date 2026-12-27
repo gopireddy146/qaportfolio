@@ -123,6 +123,7 @@
         </div>
         <p id="resume-editor-status" data-testid="resume-editor-status" class="edstatus" role="status" aria-live="polite"></p>
         <div id="resume-pane-tabs" data-testid="resume-pane-tabs" class="edtabs" role="group" aria-label="Show">
+          <button type="button" id="resume-pane-split-btn" data-testid="resume-pane-btn" data-pane="split" aria-pressed="false">Side by side</button>
           <button type="button" id="resume-pane-edit-btn" data-testid="resume-pane-btn" data-pane="edit" aria-pressed="true">Edit</button>
           <button type="button" id="resume-pane-preview-btn" data-testid="resume-pane-btn" data-pane="preview" aria-pressed="false">Preview</button>
           <button type="button" id="resume-pane-check-btn" data-testid="resume-pane-btn" data-pane="check" aria-pressed="false">Check <span id="resume-tab-score" data-testid="resume-tab-score" class="fcount">0</span></button>
@@ -192,6 +193,7 @@
       <div class="aitabs" role="tablist" aria-label="How to give your details">
         <button type="button" role="tab" id="resume-ai-ask-tab" data-testid="resume-ai-ask-tab" aria-selected="true" aria-controls="resume-ai-ask-panel">Answer questions</button>
         <button type="button" role="tab" id="resume-ai-text-tab" data-testid="resume-ai-text-tab" aria-selected="false" aria-controls="resume-ai-text-panel" tabindex="-1">Type or say it all</button>
+        <button type="button" role="tab" id="resume-ai-jd-tab" data-testid="resume-ai-jd-tab" aria-selected="false" aria-controls="resume-ai-jd-panel" tabindex="-1">From a job post</button>
       </div>
 
       <section id="resume-ai-ask-panel" data-testid="resume-ai-ask-panel" role="tabpanel" aria-labelledby="resume-ai-ask-tab">
@@ -227,6 +229,34 @@
           </div>
         <div class="aiactions"><span class="grow"></span>
           <button type="button" id="resume-ai-text-btn" data-testid="resume-ai-text-btn" class="btn solid small">Make my resume</button>
+        </div>
+      </section>
+
+      <section id="resume-ai-jd-panel" data-testid="resume-ai-jd-panel" role="tabpanel" aria-labelledby="resume-ai-jd-tab" hidden>
+        <p class="hint" id="resume-ai-jd-hint">Paste the job description, or upload it. The AI makes a starting resume for that job: the skills and tools it asks for, a summary and points that match it. Name, email, phone and every <b>[ … ]</b> are placeholders for your real details.</p>
+        <div class="field">
+          <label for="resume-ai-jd-level-select">You are</label>
+          <select id="resume-ai-jd-level-select" data-testid="resume-ai-jd-level-select"><option value="fresher">A fresher</option><option value="experienced">Experienced</option></select>
+        </div>
+        <label class="aiq" for="resume-ai-jd-input">The job description</label>
+        <textarea id="resume-ai-jd-input" data-testid="resume-ai-jd-input" rows="7" maxlength="12000" aria-describedby="resume-ai-jd-hint" placeholder="Paste the whole job post here"></textarea>
+        <div class="jdfile">
+          <label for="resume-ai-jd-file-input" class="btn line small">Or upload the job post</label>
+          <input type="file" id="resume-ai-jd-file-input" data-testid="resume-ai-jd-file-input" accept=".pdf,.docx,.txt,image/*" class="sr">
+          <span id="resume-ai-jd-file-name" data-testid="resume-ai-jd-file-name" class="hint">PDF, Word (.docx), text, or a screenshot</span>
+          <button type="button" id="resume-ai-jd-file-remove-btn" data-testid="resume-ai-jd-file-remove-btn" class="textlink" hidden>Remove</button>
+        </div>
+        <div class="aiactions"><span class="grow"></span>
+          <button type="button" id="resume-ai-jd-btn" data-testid="resume-ai-jd-btn" class="btn solid small">Make a draft for this job</button>
+        </div>
+        <div id="resume-ai-jd-result" data-testid="resume-ai-jd-result" hidden>
+          <h3 class="aiq" id="resume-ai-jd-result-title" tabindex="-1">Your draft for this job</h3>
+          <article class="choice"><div class="body" id="resume-ai-jd-preview" data-testid="resume-ai-jd-preview"></div></article>
+          <p class="aiq">Before you send it</p>
+          <ul class="tips" id="resume-ai-jd-fill" data-testid="resume-ai-jd-fill"></ul>
+          <div class="aiactions"><span class="grow"></span>
+            <button type="button" id="resume-ai-jd-use-btn" data-testid="resume-ai-jd-use-btn" class="btn solid small">Use this draft</button>
+          </div>
         </div>
       </section>
 

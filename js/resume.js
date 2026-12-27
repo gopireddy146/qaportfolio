@@ -534,7 +534,8 @@
       { id: 'long-points', w: 1, ok: longest <= 40, pass: 'Points are short and easy to scan.', fail: `Split points longer than 40 words (the longest has ${longest}).` },
       { id: 'cliches', w: 1, ok: !cliche, pass: 'No overused phrases.', fail: `Replace “${cliche}” with a fact that shows it.` },
       { id: 'length', w: 2, ok: pages <= tpl.pages, pass: `About ${pages} page${pages === 1 ? '' : 's'}: a good length.`, fail: beginner ? `Keep a fresher resume to one page (now about ${pages}).` : `Keep it to two pages at most (now about ${pages}).` },
-      { id: 'samples', w: 3, ok: !/company name|college name|your name|training institute/i.test(text), pass: 'No sample text left.', fail: 'Replace the sample text (“Company name”, “College name”…) with your own details.' },
+      { id: 'samples', w: 3, ok: !/company name|college name|your name|training institute|you@example\.com|00000 00000|your city|\[[^\]\n]{1,40}\]/i.test(`${text} ${str(p.name)} ${str(p.email)} ${str(p.phone)} ${str(p.location)}`),
+        pass: 'No sample text left.', fail: 'Replace the sample text (“Company name”, “[number]”, the sample name, email and phone…) with your own details.' },
     ];
     const total = checks.reduce((n, c) => n + c.w, 0);
     const got = checks.reduce((n, c) => n + (c.ok ? c.w : 0), 0);
@@ -618,8 +619,29 @@
     if (pane !== 'edit') requestAnimationFrame(fit);
   };
   all('[data-testid="resume-pane-btn"]').forEach(b => b.addEventListener('click', () => setPane(b.dataset.pane)));
-  // On a wide screen the form is always shown, so "Edit" means "show the preview beside it"
-  if (window.matchMedia('(min-width:981px)').matches) setPane('preview');
+  // On a wide screen the form is always shown, so "Edit" means "show the preview beside it".
+  // On a phone or tablet, start side by side: the preview stays in view while you type.
+  setPane(window.matchMedia('(min-width:981px)').matches ? 'preview' : 'split');
+  window.matchMedia('(min-width:981px)').addEventListener?.('change', e => { if (e.matches && document.body.dataset.pane === 'split') setPane('preview'); });
+
+  // While you type, the preview shows the part you are changing, and marks it for a moment
+  let flashTimer = 0;
+  const showPart = key => {
+    if (previewBox.offsetParent === null || document.body.dataset.pane === 'check') return;
+    const paper = holder.firstElementChild;
+    const part = !paper ? null : key === 'personal' ? paper.querySelector('.rhead') : paper.querySelector(`[data-section="${key}"]`);
+    if (!part) return;
+    const top = part.getBoundingClientRect().top - previewBox.getBoundingClientRect().top + previewBox.scrollTop - 10;
+    if (Math.abs(previewBox.scrollTop - top) > 4) previewBox.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    paper.querySelectorAll('.pflash').forEach(x => x.classList.remove('pflash'));
+    part.classList.add('pflash');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => part.classList.remove('pflash'), 1400);
+  };
+  const keyOf = t => (t.closest('[id^="rf-sec-"]')?.id || '').replace('rf-sec-', '');
+  byId('resume-form').addEventListener('focusin', e => { const k = keyOf(e.target); if (k) showPart(k); });
+  let partTimer = 0;
+  byId('resume-form').addEventListener('input', e => { const k = keyOf(e.target); if (!k) return; clearTimeout(partTimer); partTimer = setTimeout(() => showPart(k), 180); });
 
   // Fill from my portfolio: replaces details, summary, skills, experience and projects (press twice)
   const fillBtn = byId('resume-fill-btn');

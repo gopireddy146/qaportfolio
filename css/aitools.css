@@ -215,3 +215,7 @@ body[data-ask=open] .askfab{display:none}
 .jdsummary{display:grid;gap:6px;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .askmsg ul{list-style:disc}.askmsg ol{list-style:decimal}
 @media (min-width:1100px){body[data-ask=open] #main-content{padding-right:456px}}
+.jdfile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
+.jdfile .btn{cursor:pointer}
+.jdfile input:focus-visible + span,.jdfile label:has(+ input:focus-visible){outline:2px solid var(--red);outline-offset:2px}
+.textlink{border:0;background:none;color:var(--red);font:600 14px var(--body);text-decoration:underline;cursor:pointer;padding:6px 2px}

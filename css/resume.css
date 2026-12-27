@@ -186,3 +186,26 @@ body:not([data-pane=check]) .checkcard{display:none}
 .paper.justify .rsec > p:not(.rrow):not(.rskill),.paper.justify li{text-align:justify}
 .paper.skills-table .rskill{display:grid;grid-template-columns:10.5em .9em 1fr;column-gap:2pt}
 .paper.skills-table .rskill + .rskill{margin-top:4pt}
+
+/* Side by side on phones and tablets: the preview stays in view while you type */
+#resume-pane-split-btn{display:none}
+.paper .pflash{outline:2px solid #e8322b;outline-offset:3px;border-radius:2px;transition:outline-color .3s}
+@media (max-width:980px){
+  #resume-pane-split-btn{display:inline-flex}
+  body[data-pane=split] .edform,body[data-pane=split] .edside{display:grid}
+  body[data-pane=split] .checkcard{display:none}
+  body[data-pane=split] .previewbox{display:block}
+}
+@media (max-width:980px) and (min-width:700px){
+  body[data-pane=split] .edgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+  body[data-pane=split] .edside{position:sticky;top:128px}
+  body[data-pane=split] .previewbox{max-height:calc(100dvh - 140px);overflow:auto}
+}
+@media (max-width:699px){
+  body[data-pane=split] .edside{order:-1;position:sticky;top:122px;z-index:4;background:var(--bg);padding-bottom:8px}
+  body[data-pane=split] .previewbox{max-height:min(40dvh,330px);overflow:auto;padding:8px;border-radius:12px;box-shadow:0 8px 18px -12px rgb(0 0 0/.5)}
+  body[data-pane=split] .pagesline{display:none}
+  body[data-pane=split] .edform :is(input,textarea,select,summary){scroll-margin-top:calc(122px + min(40dvh,330px) + 24px)}
+  .edtabs{overflow-x:auto;scrollbar-width:none}
+  .edtabs button{flex:none;padding:0 13px}
+}
